@@ -7,10 +7,8 @@ import {
   LayoutDashboard,
   ShoppingBag,
   Package,
-  Users,
-  Layers,
+  MessageSquare,
   Tag,
-  BarChart3,
   Settings,
   ExternalLink,
   ChevronRight,
@@ -18,14 +16,17 @@ import {
   Sparkles,
   X,
   LogOut,
+  Megaphone,
+  BookOpen,
+  HelpCircle,
 } from "lucide-react";
 
 export default function AdminSidebar({
   activeTab,
   setActiveTab,
   newLeadsCount = 0,
+  newEnquiriesCount = 0,
   productsCount = 0,
-  customersCount = 0,
   isMobileOpen = false,
   setIsMobileOpen,
   onLogout,
@@ -47,11 +48,18 @@ export default function AdminSidebar({
       group: "Commerce & Leads",
       items: [
         {
-          id: "leads",
+          id: "orderrequest",
           label: "Order Requests",
           icon: ShoppingBag,
           badge: newLeadsCount > 0 ? `${newLeadsCount} New` : null,
           badgeColor: "bg-[#C69214] text-[#063A23]",
+        },
+        {
+          id: "enquiries",
+          label: "Enquiries",
+          icon: MessageSquare,
+          badge: newEnquiriesCount > 0 ? `${newEnquiriesCount} New` : null,
+          badgeColor: "bg-amber-100 text-amber-900",
         },
         {
           id: "products",
@@ -59,25 +67,6 @@ export default function AdminSidebar({
           icon: Package,
           badge: productsCount > 0 ? `${productsCount}` : null,
           badgeColor: "bg-[#063A23]/10 text-[#063A23]",
-        },
-        {
-          id: "customers",
-          label: "Customers CRM",
-          icon: Users,
-          badge: customersCount > 0 ? `${customersCount}` : null,
-          badgeColor: "bg-blue-100 text-blue-800",
-        },
-      ],
-    },
-    {
-      group: "Apiary Operations",
-      items: [
-        {
-          id: "harvests",
-          label: "Harvest Batches",
-          icon: Layers,
-          badge: "NMR Pure",
-          badgeColor: "bg-[#146338]/10 text-[#146338]",
         },
         {
           id: "coupons",
@@ -89,15 +78,34 @@ export default function AdminSidebar({
       ],
     },
     {
-      group: "System & Reports",
+      group: "Marketing & Content",
       items: [
         {
-          id: "analytics",
-          label: "Analytics & ROI",
-          icon: BarChart3,
+          id: "adbanner",
+          label: "AD Banner",
+          icon: Megaphone,
+          badge: "Hero Offer",
+          badgeColor: "bg-[#C69214]/15 text-[#8B6407]",
+        },
+        {
+          id: "blog",
+          label: "Blog",
+          icon: BookOpen,
           badge: null,
           badgeColor: "",
         },
+        {
+          id: "faq",
+          label: "FAQ",
+          icon: HelpCircle,
+          badge: null,
+          badgeColor: "",
+        },
+      ],
+    },
+    {
+      group: "System & Config",
+      items: [
         {
           id: "settings",
           label: "Store Settings",
