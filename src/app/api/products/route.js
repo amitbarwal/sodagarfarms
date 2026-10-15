@@ -6,6 +6,7 @@ import { seedProducts } from "@/data/seedProducts";
 import { COOKIE_NAME, verifySessionToken } from "@/lib/adminSecurity";
 import {
   getMemoryProducts,
+  setMemoryProducts,
   addMemoryProduct,
   updateMemoryProduct,
   deleteMemoryProduct,
@@ -24,84 +25,88 @@ async function checkAdminAuth() {
 }
 
 export async function GET(request) {
+  const { searchParams } = new URL(request.url);
+  const category = searchParams.get("category");
+  const shouldSeed = searchParams.get("seed") === "true";
+
+  let conn = null;
+  let dbError = null;
+
   try {
-    const { searchParams } = new URL(request.url);
-    const category = searchParams.get("category");
-    const shouldSeed = searchParams.get("seed") === "true";
+    conn = await connectToDatabase();
+  } catch (err) {
+    dbError = err.message;
+    console.warn("[MongoDB] Connection warning in /api/products:", err.message);
+  }
 
-    const conn = await connectToDatabase();
+  // 1. If MongoDB is connected, prioritize MongoDB database
+  if (conn) {
+    try {
+      if (shouldSeed) {
+        await Product.deleteMany({});
+        const cleanSeed = seedProducts.map(({ id, ...rest }) => rest);
+        const inserted = await Product.insertMany(cleanSeed);
+        setMemoryProducts(inserted.map((p) => (p.toObject ? p.toObject() : p)));
+        return NextResponse.json({
+          success: true,
+          message: `Seeded ${inserted.length} products into MongoDB.`,
+          products: inserted,
+          source: "mongodb",
+        });
+      }
 
-    // If MongoDB is not connected, fail explicitly with empty array
-    if (!conn) {
-      return NextResponse.json({
-        success: false,
-        source: "database-offline",
-        message: "Database connection unavailable. Please verify MONGODB_URI in .env.local",
-        count: 0,
-        products: [],
-      });
-    }
+      const query = {};
+      if (category && category !== "All") {
+        query.category = category;
+      }
 
-    // Manual reseed trigger via ?seed=true
-    if (shouldSeed) {
-      await Product.deleteMany({});
-      const cleanSeed = seedProducts.map(({ id, ...rest }) => rest);
-      const inserted = await Product.insertMany(cleanSeed);
-      resetMemoryProducts();
+      let products = await Product.find(query).sort({ isBestSeller: -1, createdAt: -1 });
+
+      const hasLegacyDemo = products.some(
+        (p) => p.slug === "sodagar-raw-wildflower-honey" || p.slug === "artisanal-raw-acacia-blossom-honey"
+      );
+
+      // Auto-seed if collection is empty or contains old demo data
+      if ((products.length === 0 || hasLegacyDemo) && (!category || category === "All")) {
+        await Product.deleteMany({
+          slug: {
+            $in: [
+              "sodagar-raw-wildflower-honey",
+              "artisanal-raw-acacia-blossom-honey",
+              "100-percent-virgin-raw-honeycomb-slice",
+              "golden-mustard-blossom-creamed-honey",
+            ],
+          },
+        });
+        const cleanSeed = seedProducts.map(({ id, ...rest }) => rest);
+        await Product.insertMany(cleanSeed);
+        products = await Product.find(query).sort({ isBestSeller: -1, createdAt: -1 });
+      }
+
+      setMemoryProducts(products.map((p) => (p.toObject ? p.toObject() : p)));
+
       return NextResponse.json({
         success: true,
-        message: `Seeded ${inserted.length} products into MongoDB.`,
-        products: inserted,
         source: "mongodb",
+        count: products.length,
+        products,
       });
+    } catch (err) {
+      console.error("[MongoDB] Query error in /api/products:", err.message);
+      dbError = err.message;
     }
-
-    const query = {};
-    if (category && category !== "All") {
-      query.category = category;
-    }
-
-    let products = await Product.find(query).sort({ isBestSeller: -1, createdAt: -1 });
-
-    // Check if database contains outdated legacy demo products
-    const hasLegacyDemo = products.some((p) => p.slug === "sodagar-raw-wildflower-honey" || p.slug === "artisanal-raw-acacia-blossom-honey");
-
-    // Auto-seed if collection is empty or contains old demo data
-    if ((products.length === 0 || hasLegacyDemo) && (!category || category === "All")) {
-      await Product.deleteMany({
-        slug: {
-          $in: [
-            "sodagar-raw-wildflower-honey",
-            "artisanal-raw-acacia-blossom-honey",
-            "100-percent-virgin-raw-honeycomb-slice",
-            "golden-mustard-blossom-creamed-honey",
-          ],
-        },
-      });
-      const cleanSeed = seedProducts.map(({ id, ...rest }) => rest);
-      await Product.insertMany(cleanSeed);
-      products = await Product.find(query).sort({ isBestSeller: -1, createdAt: -1 });
-    }
-
-    return NextResponse.json({
-      success: true,
-      source: "mongodb",
-      count: products.length,
-      products,
-    });
-  } catch (error) {
-    console.error("Error in GET /api/products:", error);
-    return NextResponse.json(
-      {
-        success: false,
-        source: "mongodb-error",
-        count: 0,
-        products: [],
-        error: error.message,
-      },
-      { status: 500 }
-    );
   }
+
+  // 2. Resilient Fallback: If MongoDB Atlas is blocked by IP Whitelist or offline,
+  // serve the 5 authentic products from memory so the catalog and admin show the full products
+  const memoryProducts = getMemoryProducts(category);
+  return NextResponse.json({
+    success: true,
+    source: "memory-store",
+    dbNotice: dbError || "Database connecting or IP whitelist required in Atlas",
+    count: memoryProducts.length,
+    products: memoryProducts,
+  });
 }
 
 export async function POST(request) {

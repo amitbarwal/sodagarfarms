@@ -495,6 +495,7 @@ export default function AdminPage() {
             <ProductsView
               products={products}
               loading={loading}
+              onRefresh={fetchProducts}
               onOpenAddProduct={() => {
                 setEditingProduct(null);
                 setShowProductModal(true);

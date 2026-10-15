@@ -23,6 +23,7 @@ import {
 export default function ProductsView({
   products = [],
   loading = false,
+  onRefresh,
   onOpenAddProduct,
   onOpenEditProduct,
   onDeleteProduct,
@@ -79,12 +80,23 @@ export default function ProductsView({
             <ExternalLink className="w-3.5 h-3.5 text-[#4E6558]" />
           </Link>
 
+          {onRefresh && (
+            <button
+              onClick={onRefresh}
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FAF8F5] hover:bg-[#F4EFE6] border border-[#063A23]/15 text-[#063A23] text-xs font-semibold cursor-pointer transition-colors shadow-2xs"
+              title="Refresh product list from database"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 text-[#063A23] ${loading ? "animate-spin" : ""}`} />
+              <span>Refresh</span>
+            </button>
+          )}
+
           <button
             onClick={onReseedProducts}
             className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#063A23] text-xs font-semibold cursor-pointer transition-colors"
-            title="Reset catalog with seed products"
+            title="Reset catalog with authentic products"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-[#C69214]" />
+            <Sparkles className="w-3.5 h-3.5 text-[#C69214]" />
             <span>Reseed</span>
           </button>
 

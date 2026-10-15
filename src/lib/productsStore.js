@@ -1,7 +1,8 @@
-// In-memory runtime cache for product operations
-// Products are persisted directly in MongoDB
+import { seedProducts } from "@/data/seedProducts";
 
-let globalProducts = [];
+// In-memory runtime cache for product operations
+// Products are persisted directly in MongoDB when available
+let globalProducts = [...seedProducts];
 
 export function getMemoryProducts(category = "All") {
   if (!category || category === "All") {
@@ -52,6 +53,6 @@ export function deleteMemoryProduct(idOrSlug) {
 }
 
 export function resetMemoryProducts() {
-  globalProducts = [];
+  globalProducts = [...seedProducts];
   return globalProducts;
 }
