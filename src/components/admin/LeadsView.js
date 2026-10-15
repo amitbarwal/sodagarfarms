@@ -31,7 +31,12 @@ export default function LeadsView({
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
 
-  const filteredLeads = leads.filter((lead) => {
+  // Filter specifically for product order requests
+  const orderLeads = leads.filter(
+    (l) => l.type !== "enquiry" && (!l.source || !l.source.includes("Contact"))
+  );
+
+  const filteredLeads = orderLeads.filter((lead) => {
     const matchesStatus = statusFilter === "All" || lead.status === statusFilter;
     const term = searchTerm.toLowerCase();
     const matchesSearch =
@@ -42,11 +47,11 @@ export default function LeadsView({
   });
 
   const statusCounts = {
-    All: leads.length,
-    New: leads.filter((l) => l.status === "New").length,
-    Contacted: leads.filter((l) => l.status === "Contacted").length,
-    Completed: leads.filter((l) => l.status === "Completed").length,
-    Cancelled: leads.filter((l) => l.status === "Cancelled").length,
+    All: orderLeads.length,
+    New: orderLeads.filter((l) => l.status === "New").length,
+    Contacted: orderLeads.filter((l) => l.status === "Contacted").length,
+    Completed: orderLeads.filter((l) => l.status === "Completed").length,
+    Cancelled: orderLeads.filter((l) => l.status === "Cancelled").length,
   };
 
   return (

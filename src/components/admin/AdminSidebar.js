@@ -55,7 +55,7 @@ export default function AdminSidebar({
         },
         {
           id: "products",
-          label: "Product Catalog",
+          label: "Products",
           icon: Package,
           badge: productsCount > 0 ? `${productsCount}` : null,
           badgeColor: "bg-[#063A23]/10 text-[#063A23]",
@@ -128,9 +128,8 @@ export default function AdminSidebar({
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 w-72 bg-white border-r border-[#063A23]/10 flex flex-col justify-between transition-transform duration-300 ease-in-out lg:translate-x-0 ${
-          isMobileOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
-        }`}
+        className={`fixed top-0 bottom-0 left-0 z-50 w-72 bg-white border-r border-[#063A23]/10 flex flex-col justify-between transition-transform duration-300 ease-in-out lg:translate-x-0 ${isMobileOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
+          }`}
       >
         {/* Brand Header */}
         <div className="p-5 border-b border-[#063A23]/10 flex items-center justify-between">
@@ -184,17 +183,15 @@ export default function AdminSidebar({
                     <button
                       key={item.id}
                       onClick={() => handleNavClick(item.id)}
-                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer group ${
-                        isActive
-                          ? "bg-[#063A23] text-white shadow-md shadow-[#063A23]/15 font-bold"
-                          : "text-[#2C4236] hover:bg-[#FAF8F5] hover:text-[#063A23]"
-                      }`}
+                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer group ${isActive
+                        ? "bg-[#063A23] text-white shadow-md shadow-[#063A23]/15 font-bold"
+                        : "text-[#2C4236] hover:bg-[#FAF8F5] hover:text-[#063A23]"
+                        }`}
                     >
                       <div className="flex items-center gap-3">
                         <Icon
-                          className={`w-4 h-4 transition-transform group-hover:scale-110 ${
-                            isActive ? "text-[#E5B842]" : "text-[#4E6558]"
-                          }`}
+                          className={`w-4 h-4 transition-transform group-hover:scale-110 ${isActive ? "text-[#E5B842]" : "text-[#4E6558]"
+                            }`}
                         />
                         <span>{item.label}</span>
                       </div>

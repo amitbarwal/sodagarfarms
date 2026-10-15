@@ -21,7 +21,7 @@ async function checkAdminAuth() {
   }
 }
 
-export async function GET() {
+export async function GET(req) {
   // Protect customer leads and PII from unauthorized access
   const isAuth = await checkAdminAuth();
   if (!isAuth) {
@@ -31,61 +31,99 @@ export async function GET() {
     );
   }
 
+  const { searchParams } = new URL(req.url);
+  const typeFilter = searchParams.get("type"); // "order" | "enquiry"
+
   try {
     const conn = await connectToDatabase();
     if (conn) {
-      const leads = await OrderLead.find({}).sort({ createdAt: -1 });
-      return NextResponse.json({ success: true, leads });
+      const query = {};
+      if (typeFilter) {
+        query.type = typeFilter;
+      }
+      const leads = await OrderLead.find(query).sort({ createdAt: -1 });
+      return NextResponse.json({ success: true, source: "mongodb", leads });
     }
-    return NextResponse.json(
-      { success: false, error: "Database offline. Check MongoDB connection.", leads: [] },
-      { status: 503 }
-    );
   } catch (err) {
-    console.error("API /api/leads GET error:", err);
-    return NextResponse.json(
-      { success: false, error: err.message, leads: [] },
-      { status: 500 }
-    );
+    console.warn("MongoDB warning in /api/leads GET:", err.message);
   }
+
+  // Resilient in-memory fallback
+  const memoryLeads = getMemoryLeads();
+  const filtered = typeFilter
+    ? memoryLeads.filter((l) => (l.type || "order") === typeFilter)
+    : memoryLeads;
+  return NextResponse.json({ success: true, source: "memory-store", leads: filtered });
 }
 
 export async function POST(req) {
   try {
     const body = await req.json();
-    const { customerName, phone, productName, variantWeight, price, notes } = body;
+    const {
+      customerName,
+      phone,
+      email,
+      type = "order",
+      subject,
+      message,
+      productName,
+      variantWeight,
+      price,
+      notes,
+      source,
+    } = body;
 
-    if (!customerName || !phone || !productName) {
+    // Validation
+    if (!customerName || (!phone && !email)) {
       return NextResponse.json(
-        { success: false, error: "Please provide customer name, phone number, and product name." },
+        { success: false, error: "Please provide your name and phone number or email." },
+        { status: 400 }
+      );
+    }
+
+    if (type === "order" && !productName) {
+      return NextResponse.json(
+        { success: false, error: "Please specify the honey variety." },
         { status: 400 }
       );
     }
 
     const leadData = {
       customerName: customerName.trim(),
-      phone: phone.trim(),
-      productName: productName.trim(),
+      phone: (phone || "").trim(),
+      email: (email || "").trim(),
+      type: type === "enquiry" ? "enquiry" : "order",
+      subject: (subject || (type === "enquiry" ? "General Website Inquiry" : "Order Inquiry")).trim(),
+      message: (message || notes || "").trim(),
+      productName: (productName || subject || "Artisanal Honey Inquiry").trim(),
       variantWeight: variantWeight || "500g",
       price: Number(price) || 0,
-      notes: notes || "",
+      notes: (notes || message || "").trim(),
       status: "New",
-      source: "Website Order Request",
+      source: source || (type === "enquiry" ? "Website Contact Form" : "Website Order Request"),
     };
 
-    const conn = await connectToDatabase();
-    if (conn) {
-      const newLead = await OrderLead.create(leadData);
-      return NextResponse.json({ success: true, lead: newLead }, { status: 201 });
+    let savedLead = null;
+    try {
+      const conn = await connectToDatabase();
+      if (conn) {
+        savedLead = await OrderLead.create(leadData);
+      }
+    } catch (dbErr) {
+      console.warn("MongoDB write warning in /api/leads POST:", dbErr.message);
     }
 
-    // Fallback
-    const newLead = addMemoryLead(leadData);
-    return NextResponse.json({ success: true, lead: newLead, fallback: true }, { status: 201 });
+    if (!savedLead) {
+      savedLead = addMemoryLead(leadData);
+      return NextResponse.json({ success: true, lead: savedLead, fallback: true }, { status: 201 });
+    }
+
+    addMemoryLead(savedLead.toObject ? savedLead.toObject() : savedLead);
+    return NextResponse.json({ success: true, lead: savedLead }, { status: 201 });
   } catch (err) {
     console.error("API /api/leads POST error:", err);
     return NextResponse.json(
-      { success: false, error: "Failed to submit order request. Please try again." },
+      { success: false, error: "Failed to submit request. Please try again." },
       { status: 500 }
     );
   }

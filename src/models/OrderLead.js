@@ -12,9 +12,29 @@ const OrderLeadSchema = new mongoose.Schema(
       required: [true, "Phone number is required"],
       trim: true,
     },
+    email: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    type: {
+      type: String,
+      enum: ["order", "enquiry"],
+      default: "order",
+      index: true,
+    },
+    subject: {
+      type: String,
+      default: "Order Inquiry",
+      trim: true,
+    },
+    message: {
+      type: String,
+      default: "",
+    },
     productName: {
       type: String,
-      required: [true, "Product name is required"],
+      default: "General Honey Inquiry",
       trim: true,
     },
     variantWeight: {

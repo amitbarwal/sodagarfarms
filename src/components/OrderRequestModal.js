@@ -49,6 +49,8 @@ export default function OrderRequestModal({ isOpen, onClose, product, selectedVa
           variantWeight: currentWeight,
           price: currentPrice,
           notes: notes.trim(),
+          type: "order",
+          source: "Website Order Request",
         }),
       });
 

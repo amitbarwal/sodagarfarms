@@ -23,17 +23,17 @@ import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminLogin from "@/components/admin/AdminLogin";
 import DashboardView from "@/components/admin/DashboardView";
 import LeadsView from "@/components/admin/LeadsView";
+import EnquiriesView from "@/components/admin/EnquiriesView";
 import ProductsView from "@/components/admin/ProductsView";
-import CustomersView from "@/components/admin/CustomersView";
-import HarvestsView from "@/components/admin/HarvestsView";
 import CouponsView from "@/components/admin/CouponsView";
-import AnalyticsView from "@/components/admin/AnalyticsView";
+import AdBannerView from "@/components/admin/AdBannerView";
+import BlogView from "@/components/admin/BlogView";
+import FaqView from "@/components/admin/FaqView";
 import SettingsView from "@/components/admin/SettingsView";
 
 import ProductModal from "@/components/admin/ProductModal";
 import LeadModal from "@/components/admin/LeadModal";
 import NotesModal from "@/components/admin/NotesModal";
-import CustomerDrawer from "@/components/admin/CustomerDrawer";
 
 export default function AdminPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(null); // null = verifying, true = logged in, false = locked
@@ -51,7 +51,6 @@ export default function AdminPage() {
   const [editingProduct, setEditingProduct] = useState(null);
   const [showLeadModal, setShowLeadModal] = useState(false);
   const [selectedLeadForNotes, setSelectedLeadForNotes] = useState(null);
-  const [selectedCustomer, setSelectedCustomer] = useState(null);
 
   const triggerNotice = (msg) => {
     setActionNotice(msg);
@@ -344,17 +343,25 @@ export default function AdminPage() {
   }
 
   // 6. Authenticated State -> Render Full Admin Workspace
-  const uniquePhones = new Set(leads.map((l) => (l.phone || "").replace(/[^0-9]/g, "")));
-  const newLeadsCount = leads.filter((l) => l.status === "New").length;
+  const orderLeads = leads.filter(
+    (l) => l.type !== "enquiry" && (!l.source || !l.source.includes("Contact"))
+  );
+  const enquiryLeads = leads.filter(
+    (l) => l.type === "enquiry" || (l.source && l.source.includes("Contact"))
+  );
+  const newOrderRequestsCount = orderLeads.filter((l) => l.status === "New").length;
+  const newEnquiriesCount = enquiryLeads.filter((l) => l.status === "New").length;
 
   const tabTitles = {
     dashboard: "Overview & Dashboard",
-    leads: "Order Requests & Leads",
+    orderrequest: "Customer Order Requests",
+    leads: "Customer Order Requests",
+    enquiries: "Website Customer Enquiries",
     products: "Honey Product Catalog",
-    customers: "Customers Directory (CRM)",
-    harvests: "Harvest Batches & NMR Purity",
-    coupons: "Discounts & Vouchers",
-    analytics: "Sales Intelligence & ROI",
+    coupons: "Discounts & Offers",
+    adbanner: "Storefront Promotional & Festival Ad Banner",
+    blog: "Honey Journal & Blog Stories",
+    faq: "Frequently Asked Questions (FAQ)",
     settings: "Store & Apiary Settings",
   };
 
@@ -372,9 +379,9 @@ export default function AdminPage() {
       <AdminSidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        newLeadsCount={newLeadsCount}
+        newLeadsCount={newOrderRequestsCount}
+        newEnquiriesCount={newEnquiriesCount}
         productsCount={products.length}
-        customersCount={uniquePhones.size}
         isMobileOpen={isMobileOpen}
         setIsMobileOpen={setIsMobileOpen}
         onLogout={handleLogout}
@@ -478,7 +485,7 @@ export default function AdminPage() {
             />
           )}
 
-          {activeTab === "leads" && (
+          {(activeTab === "orderrequest" || activeTab === "leads") && (
             <LeadsView
               leads={leads}
               loading={loading}
@@ -487,6 +494,17 @@ export default function AdminPage() {
               onOpenNotes={(lead) => setSelectedLeadForNotes(lead)}
               onDeleteLead={handleDeleteLead}
               onOpenAddLead={() => setShowLeadModal(true)}
+              onExportCsv={handleExportCsv}
+            />
+          )}
+
+          {activeTab === "enquiries" && (
+            <EnquiriesView
+              leads={leads}
+              loading={loading}
+              onRefresh={fetchLeads}
+              onUpdateStatus={handleUpdateStatus}
+              onDeleteLead={handleDeleteLead}
               onExportCsv={handleExportCsv}
             />
           )}
@@ -509,20 +527,18 @@ export default function AdminPage() {
             />
           )}
 
-          {activeTab === "customers" && (
-            <CustomersView
-              leads={leads}
-              onOpenAddLead={() => setShowLeadModal(true)}
-              onSelectCustomer={(cust) => setSelectedCustomer(cust)}
-            />
-          )}
-
-          {activeTab === "harvests" && <HarvestsView />}
-
           {activeTab === "coupons" && <CouponsView />}
 
-          {activeTab === "analytics" && (
-            <AnalyticsView leads={leads} products={products} />
+          {activeTab === "adbanner" && (
+            <AdBannerView triggerNotice={triggerNotice} />
+          )}
+
+          {activeTab === "blog" && (
+            <BlogView triggerNotice={triggerNotice} />
+          )}
+
+          {activeTab === "faq" && (
+            <FaqView triggerNotice={triggerNotice} />
           )}
 
           {activeTab === "settings" && (
@@ -557,14 +573,6 @@ export default function AdminPage() {
         lead={selectedLeadForNotes}
         onClose={() => setSelectedLeadForNotes(null)}
         onSaveNotes={handleSaveNotes}
-      />
-
-      <CustomerDrawer
-        isOpen={Boolean(selectedCustomer)}
-        customer={selectedCustomer}
-        onClose={() => setSelectedCustomer(null)}
-        onOpenNotes={(lead) => setSelectedLeadForNotes(lead)}
-        onUpdateStatus={handleUpdateStatus}
       />
     </div>
   );

@@ -3,6 +3,7 @@
 import React from "react";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
+import AdBanner from "@/components/AdBanner";
 import ProductCatalog from "@/components/ProductCatalog";
 import HarvestProcess from "@/components/HarvestProcess";
 import PurityLabSection from "@/components/PurityLabSection";
@@ -18,6 +19,7 @@ export default function Home() {
       {/* Hero & Content Sections */}
       <main className="flex-1">
         <Hero />
+        <AdBanner />
         <ProductCatalog />
         <HarvestProcess />
         <PurityLabSection />

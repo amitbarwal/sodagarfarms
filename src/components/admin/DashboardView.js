@@ -338,7 +338,7 @@ export default function DashboardView({
             <p className="text-[11px] text-[#4E6558]">Latest customer leads received from storefront</p>
           </div>
           <button
-            onClick={() => setActiveTab("leads")}
+            onClick={() => setActiveTab("orderrequest")}
             className="btn-gold px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer"
           >
             <span>View All ({totalLeads})</span>
