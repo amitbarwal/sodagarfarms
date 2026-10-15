@@ -9,10 +9,26 @@ export default function Footer() {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
-  const handleSubscribe = (e) => {
+  const handleSubscribe = async (e) => {
     e.preventDefault();
     if (email) {
       setSubscribed(true);
+      try {
+        await fetch("/api/leads", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            customerName: "Newsletter Subscriber",
+            email: email.trim(),
+            type: "enquiry",
+            subject: "Newsletter 10% Off Offer Subscription",
+            message: "User subscribed to newsletter and requested SODAGAR10 coupon.",
+            source: "Website Footer Form",
+          }),
+        });
+      } catch (err) {
+        console.error("Failed to submit newsletter enquiry:", err);
+      }
       setEmail("");
     }
   };
@@ -72,23 +88,17 @@ export default function Footer() {
           
           {/* Brand Info with Official Logo */}
           <div className="lg:col-span-2 space-y-4">
-            <Link href="/" className="flex items-center gap-3.5 group inline-flex">
-              <div className="relative h-14 w-14 rounded-2xl bg-white p-1 flex items-center justify-center shadow-md border border-[#C69214]/50 group-hover:scale-105 transition-transform">
-                <Image
-                  src="/images/logo-transparent.png"
-                  alt="Sodagar Farms Logo"
-                  fill
-                  sizes="56px"
-                  className="object-contain p-0.5"
-                />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xl font-serif font-bold text-white tracking-wide">
-                  SODAGAR <span className="text-[#F5D77F] font-normal">FARMS</span>
-                </span>
-                <span className="text-[10px] tracking-[0.25em] text-[#F5D77F] uppercase font-sans font-medium">
-                  Pure • Natural • Organic
-                </span>
+            <Link href="/" className="inline-block group" aria-label="Sodagar Farms - Home">
+              <div className="bg-white rounded-2xl px-3.5 py-2.5 shadow-md border border-[#C69214]/50 group-hover:border-[#F5D77F] group-hover:scale-105 transition-all duration-300 inline-flex items-center justify-center">
+                <div className="relative h-14 w-20 sm:h-16 sm:w-24">
+                  <Image
+                    src="/images/logo-transparent.png"
+                    alt="Sodagar Farms Logo"
+                    fill
+                    sizes="(max-width: 640px) 80px, 96px"
+                    className="object-contain"
+                  />
+                </div>
               </div>
             </Link>
             <p className="text-xs text-[#CADACE] leading-relaxed max-w-sm">
@@ -112,6 +122,8 @@ export default function Footer() {
               <li><Link href="/" className="hover:text-[#F5D77F] transition-colors">Home Page</Link></li>
               <li><Link href="/products" className="hover:text-[#F5D77F] transition-colors">Our Honey Harvests</Link></li>
               <li><Link href="/about" className="hover:text-[#F5D77F] transition-colors">About Our Apiaries</Link></li>
+              <li><Link href="/#blog" className="hover:text-[#F5D77F] transition-colors">Apiary Journal &amp; Blog</Link></li>
+              <li><Link href="/#faq" className="hover:text-[#F5D77F] transition-colors">FAQ &amp; Testing</Link></li>
               <li><Link href="/contact" className="hover:text-[#F5D77F] transition-colors">Contact Us</Link></li>
               <li><Link href="/privacy-policy" className="hover:text-[#F5D77F] transition-colors">Privacy &amp; Terms</Link></li>
             </ul>
@@ -157,11 +169,12 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="pt-10 mt-12 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#A3B8AD]">
           <p>© {new Date().getFullYear()} Sodagar Farms. All Rights Reserved. Pure • Natural • Organic.</p>
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 sm:gap-5 text-center sm:text-left">
             <Link href="/privacy-policy" className="hover:text-[#F5D77F] transition-colors">Privacy Policy</Link>
             <Link href="/contact" className="hover:text-[#F5D77F] transition-colors">Support</Link>
-            <span className="text-white/40">•</span>
+            <span className="hidden sm:inline text-white/40">•</span>
             <span>FSSAI Lic. Certified</span>
+            <span className="hidden sm:inline text-white/40">•</span>
             <span>Lead-Free Glass Packaging</span>
           </div>
         </div>

@@ -30,7 +30,7 @@ export default function CartDrawer() {
   const progressToFreeShipping = Math.min((cartTotal / freeShippingThreshold) * 100, 100);
   const amountRemainingForFreeShipping = Math.max(0, freeShippingThreshold - cartTotal);
 
-  const handlePlaceOrder = (e) => {
+  const handlePlaceOrder = async (e) => {
     e.preventDefault();
     if (!customerName || !customerPhone || !customerAddress) {
       alert("Please fill in your delivery details.");
@@ -39,6 +39,27 @@ export default function CartDrawer() {
     const newId = `SF-${Math.floor(100000 + Math.random() * 900000)}`;
     setOrderId(newId);
     setOrderSuccess(true);
+
+    try {
+      const summaryItems = cart.map((i) => `${i.name} (${i.variantWeight}) x${i.quantity}`).join(", ");
+      await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customerName: customerName.trim(),
+          phone: customerPhone.trim(),
+          productName: summaryItems || "Honey Cart Order",
+          variantWeight: "Mixed",
+          price: cartTotal + (amountRemainingForFreeShipping === 0 ? 0 : 79),
+          notes: `Address: ${customerAddress.trim()} | OrderID: ${newId}`,
+          type: "order",
+          source: "Website Cart Checkout",
+        }),
+      });
+    } catch (err) {
+      console.error("Cart order capture error:", err);
+    }
+
     setTimeout(() => {
       clearCart();
       setOrderSuccess(false);

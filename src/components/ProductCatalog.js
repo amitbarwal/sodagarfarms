@@ -102,12 +102,12 @@ export default function ProductCatalog({
 
         {/* Category Filter Tabs */}
         {showFilters && (
-          <div className={`flex items-center justify-center gap-2 sm:gap-3 flex-wrap ${showHeader ? "mb-12" : "mb-10"}`}>
+          <div className={`flex items-center justify-start sm:justify-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar py-1 px-4 sm:px-0 -mx-4 sm:mx-0 ${showHeader ? "mb-10 sm:mb-12" : "mb-8 sm:mb-10"}`}>
             {categories.map((category) => (
               <button
                 key={category}
                 onClick={() => setSelectedCategory(category)}
-                className={`px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer ${
+                className={`px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer shrink-0 min-h-[38px] ${
                   selectedCategory === category
                     ? "btn-gold shadow-sm scale-105"
                     : "bg-white text-[#4E6558] hover:bg-[#F5F2EB] hover:text-[#063A23] border border-[#063A23]/10 shadow-xs"
@@ -121,7 +121,7 @@ export default function ProductCatalog({
 
         {/* Product Cards Grid */}
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
             {[1, 2, 3].map((n) => (
               <div key={n} className="bg-white rounded-3xl border border-[#063A23]/10 p-6 space-y-4 animate-pulse">
                 <div className="aspect-[4/3] rounded-2xl bg-[#F5F2EB]" />
@@ -136,7 +136,7 @@ export default function ProductCatalog({
             <p className="text-base font-serif font-bold text-[#063A23]">No honey harvests found in this category.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
             {displayedProducts.map((product) => {
               const prodId = product._id || product.id || product.slug;
               const currentVariant = selectedVariants[prodId] || product.variants[0];
@@ -308,9 +308,9 @@ export default function ProductCatalog({
                     <button
                       type="button"
                       onClick={() => handleOpenOrderRequest(product, currentVariant)}
-                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all duration-200 cursor-pointer shadow-sm active:scale-95 btn-gold text-[#063A23]"
+                      className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl font-bold text-[11px] sm:text-xs uppercase tracking-wider transition-all duration-200 cursor-pointer shadow-sm active:scale-95 btn-gold text-[#063A23] shrink-0 min-h-[40px]"
                     >
-                      <Send className="w-3.5 h-3.5" />
+                      <Send className="w-3.5 h-3.5 shrink-0" />
                       <span>Request Order</span>
                     </button>
                   </div>
@@ -326,10 +326,11 @@ export default function ProductCatalog({
       {/* Quick Purity, Gallery & Back Label Modal */}
       {activeModalProduct && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-in fade-in overflow-y-auto">
-          <div className="glass-panel-gold bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-7 space-y-5 text-[#063A23] shadow-2xl relative border border-[#C69214]/40 my-8 max-h-[90vh] overflow-y-auto">
+          <div className="glass-panel-gold bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-7 space-y-5 text-[#063A23] shadow-2xl relative my-6 sm:my-8 max-h-[92vh] overflow-y-auto">
             <button
               onClick={() => setActiveModalProduct(null)}
-              className="absolute top-4 right-4 text-[#5B7265] hover:text-[#063A23] p-1.5 rounded-full hover:bg-[#F4EFE6] transition-colors cursor-pointer z-10"
+              className="absolute top-3 right-3 text-[#5B7265] hover:text-[#063A23] p-2 rounded-full hover:bg-[#F4EFE6] transition-colors cursor-pointer z-10 min-h-[44px] min-w-[44px] flex items-center justify-center font-bold"
+              aria-label="Close modal"
             >
               ✕
             </button>

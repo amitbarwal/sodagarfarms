@@ -26,36 +26,36 @@ export default function ProductsPage() {
 
       <main className="flex-1">
         {/* Products Page Header Banner */}
-        <section className="pt-32 pb-16 bg-[#F5F2EB] border-b border-[#063A23]/10 relative overflow-hidden">
+        <section className="pt-24 sm:pt-32 pb-12 sm:pb-16 bg-[#F5F2EB] border-b border-[#063A23]/10 relative overflow-hidden">
           {/* Subtle Glows */}
           <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#C69214]/10 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-[#146338]/5 rounded-full blur-3xl pointer-events-none" />
 
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div ref={headerRef} className="text-center max-w-3xl mx-auto space-y-4">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-[#C69214]/30 text-[#8B6407] text-xs font-semibold tracking-widest uppercase shadow-xs backdrop-blur-sm">
+              <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-white/90 border border-[#C69214]/30 text-[#8B6407] text-xs font-semibold tracking-widest uppercase shadow-xs backdrop-blur-sm">
                 <Sparkles className="w-3.5 h-3.5 text-[#C69214]" />
                 <span>Single-Origin Nectar Reserve</span>
               </div>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold text-[#063A23] tracking-tight">
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-serif font-bold text-[#063A23] tracking-tight">
                 Our Artisanal Honey Harvests
               </h1>
-              <p className="text-[#4E6558] text-sm sm:text-base leading-relaxed">
+              <p className="text-[#4E6558] text-xs sm:text-base leading-relaxed px-2">
                 Explore 100% raw, unheated, and NMR lab-certified honey varieties harvested from wild blooms across
                 the pristine Shivalik hills and Kashmir valleys.
               </p>
 
               {/* Guarantees Row */}
-              <div className="pt-4 flex flex-wrap items-center justify-center gap-4 text-xs font-medium text-[#063A23]">
-                <span className="glass-panel px-3.5 py-1.5 rounded-full flex items-center gap-1.5 shadow-xs">
+              <div className="pt-3 flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-xs font-medium text-[#063A23]">
+                <span className="glass-panel px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-xs text-[11px] sm:text-xs">
                   <ShieldCheck className="w-4 h-4 text-[#146338]" />
                   Zero Syrups / 100% NMR Tested
                 </span>
-                <span className="glass-panel px-3.5 py-1.5 rounded-full flex items-center gap-1.5 shadow-xs">
+                <span className="glass-panel px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-xs text-[11px] sm:text-xs">
                   <Award className="w-4 h-4 text-[#C69214]" />
                   Cold-Extracted &lt; 40°C
                 </span>
-                <span className="glass-panel px-3.5 py-1.5 rounded-full flex items-center gap-1.5 shadow-xs">
+                <span className="glass-panel px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-xs text-[11px] sm:text-xs">
                   <Truck className="w-4 h-4 text-[#146338]" />
                   Free Shipping Above ₹999
                 </span>

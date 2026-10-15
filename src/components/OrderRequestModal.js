@@ -70,13 +70,13 @@ export default function OrderRequestModal({ isOpen, onClose, product, selectedVa
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto p-4 flex items-center justify-center bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-[#FAF8F5] border border-[#C69214]/30 rounded-2xl max-w-md w-full p-6 text-[#063A23] shadow-2xl relative my-6">
+      <div className="bg-[#FAF8F5] border border-[#C69214]/30 rounded-2xl max-w-md w-full p-5 sm:p-6 text-[#063A23] shadow-2xl relative my-6">
         
         {/* Close Button */}
         <button
           onClick={onClose}
           aria-label="Close"
-          className="absolute top-4 right-4 p-1.5 rounded-full text-[#4E6558] hover:text-[#063A23] hover:bg-[#063A23]/5 transition-colors cursor-pointer"
+          className="absolute top-3 right-3 p-2 rounded-full text-[#4E6558] hover:text-[#063A23] hover:bg-[#063A23]/5 transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
         >
           <X className="w-5 h-5" />
         </button>

@@ -88,18 +88,18 @@ export default function ContactPage() {
 
       <main className="flex-1">
         {/* Header Hero */}
-        <section className="pt-32 pb-16 bg-[#F5F2EB] border-b border-[#063A23]/10 relative overflow-hidden">
+        <section className="pt-24 sm:pt-32 pb-12 sm:pb-16 bg-[#F5F2EB] border-b border-[#063A23]/10 relative overflow-hidden">
           <div className="absolute top-1/4 -left-32 w-96 h-96 bg-[#C69214]/10 rounded-full blur-3xl pointer-events-none" />
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div ref={headerRef} className="text-center max-w-3xl mx-auto space-y-4">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-[#C69214]/30 text-[#8B6407] text-xs font-semibold tracking-widest uppercase shadow-xs">
+              <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-white/90 border border-[#C69214]/30 text-[#8B6407] text-xs font-semibold tracking-widest uppercase shadow-xs">
                 <MessageSquare className="w-3.5 h-3.5 text-[#146338]" />
                 <span>We Love Hearing From You</span>
               </div>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold text-[#063A23] tracking-tight">
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-serif font-bold text-[#063A23] tracking-tight">
                 Connect with Sodagar Farms
               </h1>
-              <p className="text-[#4E6558] text-sm sm:text-base leading-relaxed">
+              <p className="text-[#4E6558] text-xs sm:text-base leading-relaxed px-2">
                 Have questions about our nomadic beekeeping, need help with an order, or interested in bulk artisanal gifting?
                 Reach out to our apiary team directly.
               </p>
@@ -111,7 +111,7 @@ export default function ContactPage() {
         <section className="py-20 bg-[#FAF8F5]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-              
+
               {/* Left Contact Information Cards */}
               <div className="lg:col-span-5 space-y-6">
                 <div>
@@ -130,8 +130,8 @@ export default function ContactPage() {
                     </div>
                     <div>
                       <h4 className="text-sm font-semibold text-[#063A23]">Email Inquiries</h4>
-                      <p className="text-xs text-[#4E6558] mt-0.5">orders@sodagarfarms.com</p>
-                      <p className="text-xs text-[#4E6558]">care@sodagarfarms.com</p>
+                      <p className="text-xs text-[#4E6558] mt-0.5">mail@sodagarfarms.com</p>
+                      <p className="text-xs text-[#4E6558]">mail@sodagarfarms.com</p>
                     </div>
                   </div>
 
@@ -153,8 +153,7 @@ export default function ContactPage() {
                     <div>
                       <h4 className="text-sm font-semibold text-[#063A23]">Apiary Headquarters</h4>
                       <p className="text-xs text-[#4E6558] mt-0.5">
-                        Sodagar Farms Apiaries, Village Orchard Belt,
-                        Shivalik Foothills, Punjab / Himachal Border, India
+                        Sodagar Farms, Tohana, Haryana, India
                       </p>
                     </div>
                   </div>
@@ -165,7 +164,7 @@ export default function ContactPage() {
                     </div>
                     <div>
                       <h4 className="text-sm font-semibold text-[#063A23]">Hours of Operation</h4>
-                      <p className="text-xs text-[#4E6558] mt-0.5">Mon – Sat: 9:00 AM – 6:30 PM IST</p>
+                      <p className="text-xs text-[#4E6558] mt-0.5">Mon – Sat: 9:00 AM – 5:00 PM IST</p>
                       <p className="text-[11px] text-[#4E6558]">Closed on Sundays &amp; National Holidays</p>
                     </div>
                   </div>

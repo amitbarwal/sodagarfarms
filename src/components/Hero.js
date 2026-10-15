@@ -80,7 +80,7 @@ export default function Hero() {
             {/* Main Headline */}
             <h1
               ref={titleRef}
-              className="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold text-[#063A23] tracking-tight leading-[1.14]"
+              className="text-3xl sm:text-5xl lg:text-6xl font-serif font-bold text-[#063A23] tracking-tight leading-[1.14]"
             >
               Living, Raw &amp; Unheated <br />
               <span className="gold-text-gradient font-serif">
@@ -133,18 +133,18 @@ export default function Hero() {
             </div>
 
             {/* Metrics Bar */}
-            <div className="pt-8 border-t border-[#063A23]/10 grid grid-cols-3 gap-4 text-center lg:text-left">
+            <div className="pt-8 border-t border-[#063A23]/10 grid grid-cols-3 gap-2 sm:gap-4 text-center lg:text-left">
               <div>
-                <p className="text-2xl sm:text-3xl font-serif font-bold text-[#C69214]">100%</p>
-                <p className="text-xs text-[#5B7265] uppercase tracking-wider mt-0.5 font-semibold">Raw &amp; Unheated</p>
+                <p className="text-xl sm:text-3xl font-serif font-bold text-[#C69214]">100%</p>
+                <p className="text-[10px] sm:text-xs text-[#5B7265] uppercase tracking-wider mt-0.5 font-semibold">Raw &amp; Unheated</p>
               </div>
               <div>
-                <p className="text-2xl sm:text-3xl font-serif font-bold text-[#063A23]">0%</p>
-                <p className="text-xs text-[#5B7265] uppercase tracking-wider mt-0.5 font-semibold">Added Syrups</p>
+                <p className="text-xl sm:text-3xl font-serif font-bold text-[#063A23]">0%</p>
+                <p className="text-[10px] sm:text-xs text-[#5B7265] uppercase tracking-wider mt-0.5 font-semibold">Added Syrups</p>
               </div>
               <div>
-                <p className="text-2xl sm:text-3xl font-serif font-bold text-[#C69214]">99.9%</p>
-                <p className="text-xs text-[#5B7265] uppercase tracking-wider mt-0.5 font-semibold">NMR Certified</p>
+                <p className="text-xl sm:text-3xl font-serif font-bold text-[#C69214]">99.9%</p>
+                <p className="text-[10px] sm:text-xs text-[#5B7265] uppercase tracking-wider mt-0.5 font-semibold">NMR Certified</p>
               </div>
             </div>
           </div>

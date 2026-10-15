@@ -109,7 +109,7 @@ export default function HarvestProcess() {
               fill
               className="object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#063A23]/90 via-[#063A23]/60 to-transparent flex items-center p-6 sm:p-12">
+            <div className="absolute inset-0 bg-gradient-to-t sm:bg-gradient-to-r from-[#063A23]/95 via-[#063A23]/80 to-[#063A23]/40 flex items-center p-5 sm:p-12">
               <div className="max-w-xl space-y-3.5 text-white">
                 <span className="text-[#F5D77F] text-xs uppercase font-bold tracking-widest inline-flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-[#F5D77F]" />
