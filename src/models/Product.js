@@ -87,6 +87,35 @@ const ProductSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    frontImage: {
+      type: String,
+    },
+    backImage: {
+      type: String,
+    },
+    gallery: {
+      type: [String],
+      default: [],
+    },
+    fssaiNumber: {
+      type: String,
+      default: "20826004001854",
+    },
+    ingredients: {
+      type: String,
+      default: "100% Pure Raw Honey",
+    },
+    directions: {
+      type: [String],
+      default: [],
+    },
+    storageInfo: {
+      type: [String],
+      default: [],
+    },
+    netWeight: {
+      type: String,
+    },
     variants: [VariantSchema],
     rating: {
       type: Number,

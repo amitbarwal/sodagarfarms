@@ -1,6 +1,14 @@
 import mongoose from "mongoose";
 import fs from "fs";
 import path from "path";
+import dns from "node:dns";
+
+// Ensure Node's DNS resolver can resolve MongoDB Atlas SRV records on Windows/local networks
+try {
+  dns.setServers(["8.8.8.8", "1.1.1.1"]);
+} catch (e) {
+  // Ignore in environments where setServers is restricted
+}
 
 // Load environment variables from .env.local if present
 try {
@@ -37,7 +45,7 @@ async function testConnection() {
   try {
     const conn = await mongoose.connect(uri, {
       bufferCommands: false,
-      serverSelectionTimeoutMS: 6000,
+      serverSelectionTimeoutMS: 20000,
     });
 
     const elapsed = Date.now() - startTime;

@@ -34,14 +34,13 @@ import ProductModal from "@/components/admin/ProductModal";
 import LeadModal from "@/components/admin/LeadModal";
 import NotesModal from "@/components/admin/NotesModal";
 import CustomerDrawer from "@/components/admin/CustomerDrawer";
-import { seedProducts } from "@/data/seedProducts";
 
 export default function AdminPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(null); // null = verifying, true = logged in, false = locked
   const [currentUser, setCurrentUser] = useState(null);
 
   const [leads, setLeads] = useState([]);
-  const [products, setProducts] = useState(seedProducts);
+  const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("dashboard");
   const [isMobileOpen, setIsMobileOpen] = useState(false);

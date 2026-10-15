@@ -37,13 +37,16 @@ export async function GET() {
       const leads = await OrderLead.find({}).sort({ createdAt: -1 });
       return NextResponse.json({ success: true, leads });
     }
-    // Fallback to in-memory store
-    const leads = getMemoryLeads();
-    return NextResponse.json({ success: true, leads, fallback: true });
+    return NextResponse.json(
+      { success: false, error: "Database offline. Check MongoDB connection.", leads: [] },
+      { status: 503 }
+    );
   } catch (err) {
     console.error("API /api/leads GET error:", err);
-    const leads = getMemoryLeads();
-    return NextResponse.json({ success: true, leads, fallback: true });
+    return NextResponse.json(
+      { success: false, error: err.message, leads: [] },
+      { status: 500 }
+    );
   }
 }
 

@@ -158,8 +158,8 @@ export default function Hero() {
               <div className="relative overflow-hidden rounded-2xl glass-panel-gold bg-white p-2 shadow-2xl">
                 <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden">
                   <Image
-                    src="/images/hero-honey.jpg"
-                    alt="Sodagar Farms Pure Raw Bee Honey"
+                    src="/images/products/himalayan-multi-flora-honey-full.jpg"
+                    alt="Sodagar Farms Pure Raw Bee Honey Bottle"
                     fill
                     priority
                     className="object-cover transition-transform duration-700 group-hover:scale-105"

@@ -123,10 +123,11 @@ export default function Footer() {
               Single-Origins
             </h4>
             <ul className="space-y-2.5 text-xs text-[#CADACE]">
-              <li><Link href="/products" className="hover:text-[#F5D77F] transition-colors">Raw Wildflower Honey</Link></li>
-              <li><Link href="/products" className="hover:text-[#F5D77F] transition-colors">White Acacia Honey</Link></li>
-              <li><Link href="/products" className="hover:text-[#F5D77F] transition-colors">Virgin Raw Honeycomb</Link></li>
-              <li><Link href="/products" className="hover:text-[#F5D77F] transition-colors">Mustard Blossom Honey</Link></li>
+              <li><Link href="/products/indian-jujube-honey" className="hover:text-[#F5D77F] transition-colors">Indian Jujube Honey</Link></li>
+              <li><Link href="/products/indian-rosewood-honey" className="hover:text-[#F5D77F] transition-colors">Indian Rosewood Honey</Link></li>
+              <li><Link href="/products/himalayan-multi-flora-honey" className="hover:text-[#F5D77F] transition-colors">Himalayan Multi-Flora Honey</Link></li>
+              <li><Link href="/products/mustard-honey" className="hover:text-[#F5D77F] transition-colors">Mustard Honey</Link></li>
+              <li><Link href="/products/eucalyptus-honey" className="hover:text-[#F5D77F] transition-colors">Eucalyptus Honey</Link></li>
             </ul>
           </div>
 

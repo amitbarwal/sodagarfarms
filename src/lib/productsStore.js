@@ -1,15 +1,18 @@
-import { seedProducts } from "@/data/seedProducts";
+// In-memory runtime cache for product operations
+// Products are persisted directly in MongoDB
 
-// Global in-memory storage fallback for products
-// Ensures products can be added, updated, and deleted even if MongoDB is temporarily offline.
-
-let globalProducts = [...seedProducts];
+let globalProducts = [];
 
 export function getMemoryProducts(category = "All") {
   if (!category || category === "All") {
     return globalProducts;
   }
   return globalProducts.filter((p) => p.category === category);
+}
+
+export function setMemoryProducts(productsList) {
+  globalProducts = Array.isArray(productsList) ? [...productsList] : [];
+  return globalProducts;
 }
 
 export function addMemoryProduct(productData) {
@@ -49,6 +52,6 @@ export function deleteMemoryProduct(idOrSlug) {
 }
 
 export function resetMemoryProducts() {
-  globalProducts = [...seedProducts];
+  globalProducts = [];
   return globalProducts;
 }

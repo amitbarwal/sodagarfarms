@@ -1,6 +1,7 @@
-import { seedProducts } from "@/data/seedProducts";
+import connectToDatabase from "@/lib/mongodb";
+import Product from "@/models/Product";
 
-export default function sitemap() {
+export default async function sitemap() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://sodagarfarms.com";
 
   const staticPages = [
@@ -36,12 +37,21 @@ export default function sitemap() {
     },
   ];
 
-  const productRoutes = seedProducts.map((product) => ({
-    url: `${siteUrl}/products/${product.slug}`,
-    lastModified: new Date(),
-    changeFrequency: "weekly",
-    priority: 0.8,
-  }));
+  let productRoutes = [];
+  try {
+    const conn = await connectToDatabase();
+    if (conn) {
+      const products = await Product.find({}, { slug: 1, updatedAt: 1 }).lean();
+      productRoutes = products.map((product) => ({
+        url: `${siteUrl}/products/${product.slug}`,
+        lastModified: product.updatedAt || new Date(),
+        changeFrequency: "weekly",
+        priority: 0.8,
+      }));
+    }
+  } catch (err) {
+    console.error("Error generating product routes in sitemap:", err);
+  }
 
   return [...staticPages, ...productRoutes];
 }

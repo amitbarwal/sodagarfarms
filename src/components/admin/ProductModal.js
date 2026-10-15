@@ -17,7 +17,9 @@ function ProductModalContent({ product, onClose, onSave }) {
   );
   const [purityScore, setPurityScore] = useState(product?.purityScore || 99.9);
   const [moistureLevel, setMoistureLevel] = useState(product?.moistureLevel || "17.1%");
-  const [image, setImage] = useState(product?.image || "/images/hero-honey.jpg");
+  const [image, setImage] = useState(product?.image || "/images/products/indian-jujube-honey-front.jpg");
+  const [frontImage, setFrontImage] = useState(product?.frontImage || product?.image || "/images/products/indian-jujube-honey-front.jpg");
+  const [backImage, setBackImage] = useState(product?.backImage || "/images/products/indian-jujube-honey-back.jpg");
   const [isBestSeller, setIsBestSeller] = useState(Boolean(product?.isBestSeller));
   const [isNewHarvest, setIsNewHarvest] = useState(Boolean(product?.isNewHarvest));
 
@@ -25,18 +27,37 @@ function ProductModalContent({ product, onClose, onSave }) {
     Array.isArray(product?.variants) && product.variants.length > 0
       ? product.variants
       : [
-          { weight: "250g", price: 349, originalPrice: 420, inStock: true, sku: "SF-250" },
           { weight: "500g", price: 649, originalPrice: 799, inStock: true, sku: "SF-500" },
-          { weight: "1kg", price: 1199, originalPrice: 1450, inStock: true, sku: "SF-1000" },
+          { weight: "900g", price: 1099, originalPrice: 1299, inStock: true, sku: "SF-900" },
         ]
   );
 
   const presetImages = [
-    { label: "Wildflower Honey", url: "/images/hero-honey.jpg" },
-    { label: "Acacia Honey", url: "/images/acacia-honey.jpg" },
-    { label: "Virgin Honeycomb", url: "/images/honeycomb.jpg" },
-    { label: "Mustard Blossom", url: "/images/mustard-honey.jpg" },
-    { label: "Raw Comb Slice", url: "/images/about-farm.jpg" },
+    {
+      label: "Indian Jujube",
+      front: "/images/products/indian-jujube-honey-front.jpg",
+      back: "/images/products/indian-jujube-honey-back.jpg",
+    },
+    {
+      label: "Indian Rosewood",
+      front: "/images/products/indian-rosewood-honey-front.jpg",
+      back: "/images/products/indian-rosewood-honey-back.jpg",
+    },
+    {
+      label: "Himalayan Multi Flora",
+      front: "/images/products/himalayan-multi-flora-honey-front.jpg",
+      back: "/images/products/himalayan-multi-flora-honey-back.jpg",
+    },
+    {
+      label: "Mustard Honey",
+      front: "/images/products/mustard-honey-front.jpg",
+      back: "/images/products/mustard-honey-back.jpg",
+    },
+    {
+      label: "Eucalyptus Honey",
+      front: "/images/products/eucalyptus-honey-front.jpg",
+      back: "/images/products/eucalyptus-honey-back.jpg",
+    },
   ];
 
   const handleVariantChange = (index, field, value) => {
@@ -79,7 +100,10 @@ function ProductModalContent({ product, onClose, onSave }) {
       harvestRegion: harvestRegion || "Shivalik Forest Foothills",
       purityScore: Number(purityScore) || 99.8,
       moistureLevel: moistureLevel || "< 18%",
-      image,
+      image: frontImage || image,
+      frontImage: frontImage || image,
+      backImage,
+      gallery: [frontImage || image, backImage].filter(Boolean),
       isBestSeller,
       isNewHarvest,
       variants: variants.map((v) => ({
@@ -208,27 +232,63 @@ function ProductModalContent({ product, onClose, onSave }) {
             </div>
           </div>
 
-          <div>
-            <label className="block text-[#063A23] font-semibold mb-1">Product Showcase Image</label>
-            <div className="flex items-center gap-2 mb-2">
-              <input
-                type="text"
-                value={image}
-                onChange={(e) => setImage(e.target.value)}
-                className="flex-1 bg-white border border-[#063A23]/15 focus:border-[#C69214] rounded-xl px-3.5 py-2 text-xs outline-none"
-              />
-              <div className="relative w-9 h-9 rounded-xl overflow-hidden bg-white border border-[#063A23]/15 shrink-0">
-                <Image src={image} alt="Preview" fill className="object-cover" />
+          {/* Dual Bottle Images: Front & Back */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-[#063A23] font-semibold mb-1">
+                Bottle Front Image (Main)
+              </label>
+              <div className="flex items-center gap-2 mb-2">
+                <input
+                  type="text"
+                  value={frontImage}
+                  onChange={(e) => {
+                    setFrontImage(e.target.value);
+                    setImage(e.target.value);
+                  }}
+                  className="flex-1 bg-white border border-[#063A23]/15 focus:border-[#C69214] rounded-xl px-3.5 py-2 text-xs outline-none"
+                />
+                <div className="relative w-9 h-9 rounded-xl overflow-hidden bg-white border border-[#063A23]/15 shrink-0">
+                  <Image src={frontImage} alt="Front Preview" fill className="object-cover" />
+                </div>
               </div>
             </div>
+
+            <div>
+              <label className="block text-[#063A23] font-semibold mb-1">
+                Bottle Back Label Image
+              </label>
+              <div className="flex items-center gap-2 mb-2">
+                <input
+                  type="text"
+                  value={backImage}
+                  onChange={(e) => setBackImage(e.target.value)}
+                  className="flex-1 bg-white border border-[#063A23]/15 focus:border-[#C69214] rounded-xl px-3.5 py-2 text-xs outline-none"
+                />
+                <div className="relative w-9 h-9 rounded-xl overflow-hidden bg-white border border-[#063A23]/15 shrink-0">
+                  <Image src={backImage} alt="Back Preview" fill className="object-cover" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Preset Selections */}
+          <div>
+            <label className="block text-[#4E6558] text-[11px] font-semibold mb-1.5">
+              Quick Set from Harvest Photos:
+            </label>
             <div className="flex flex-wrap gap-1.5">
               {presetImages.map((p) => (
                 <button
-                  key={p.url}
+                  key={p.label}
                   type="button"
-                  onClick={() => setImage(p.url)}
+                  onClick={() => {
+                    setFrontImage(p.front);
+                    setBackImage(p.back);
+                    setImage(p.front);
+                  }}
                   className={`text-[10px] px-2.5 py-1 rounded-lg border transition-all cursor-pointer ${
-                    image === p.url
+                    frontImage === p.front
                       ? "bg-[#063A23] text-white border-[#063A23] font-bold"
                       : "bg-white text-[#4E6558] border-[#063A23]/10 hover:border-[#C69214]"
                   }`}

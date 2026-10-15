@@ -12,7 +12,7 @@ export default function LeadModal({
   const [customerName, setCustomerName] = useState("");
   const [phone, setPhone] = useState("");
   const [productName, setProductName] = useState(
-    products[0]?.name || "Sodagar Raw Wildflower Honey"
+    products[0]?.name || "Indian Jujube Honey"
   );
   const [variantWeight, setVariantWeight] = useState("500g");
   const [price, setPrice] = useState(649);
@@ -101,8 +101,8 @@ export default function LeadModal({
                     </option>
                   ))
                 ) : (
-                  <option value="Sodagar Raw Wildflower Honey">
-                    Sodagar Raw Wildflower Honey
+                  <option value="Indian Jujube Honey">
+                    Indian Jujube Honey
                   </option>
                 )}
               </select>
@@ -115,11 +115,9 @@ export default function LeadModal({
                 onChange={(e) => setVariantWeight(e.target.value)}
                 className="w-full bg-white border border-[#063A23]/15 focus:border-[#C69214] rounded-xl px-2.5 py-2 outline-none shadow-2xs"
               >
-                <option value="250g">250g Jar</option>
-                <option value="500g">500g Glass Jar</option>
-                <option value="1kg">1kg Family Size</option>
-                <option value="Raw Comb 350g">Raw Comb 350g</option>
-                <option value="700g Master Comb">700g Master Comb</option>
+                <option value="500g">500g Glass Bottle</option>
+                <option value="900g">900g Glass Bottle</option>
+                <option value="Custom Bulk">Custom Bulk</option>
               </select>
             </div>
           </div>

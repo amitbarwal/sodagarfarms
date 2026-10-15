@@ -131,7 +131,7 @@ export default function OrderRequestModal({ isOpen, onClose, product, selectedVa
             <div className="bg-white p-3 rounded-xl border border-[#063A23]/10 flex items-center gap-3">
               <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-[#FAF8F5] border border-[#063A23]/5 shrink-0">
                 <Image
-                  src={product.image}
+                  src={product.frontImage || product.image}
                   alt={product.name}
                   fill
                   className="object-cover"

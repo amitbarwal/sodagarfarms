@@ -32,13 +32,12 @@ export default function ProductsView({
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [viewMode, setViewMode] = useState("grid"); // "grid" | "table"
+  const [adminImageViews, setAdminImageViews] = useState({});
 
   const categories = [
     "All",
-    "Wild Harvest",
     "Mono-Floral",
-    "Raw Honeycomb",
-    "Reserve Infusions",
+    "Wild Harvest",
   ];
 
   const filteredProducts = products.filter((p) => {
@@ -198,15 +197,19 @@ export default function ProductsView({
                 className="bg-white rounded-2xl border border-[#063A23]/10 p-4 space-y-3.5 shadow-xs flex flex-col justify-between hover:border-[#C69214]/40 hover:shadow-md transition-all group"
               >
                 <div className="space-y-3">
-                  {/* Image container with badges */}
+                  {/* Image container with front/back toggle */}
                   <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-[#FAF8F5] border border-[#063A23]/5">
                     <Image
-                      src={product.image || "/images/hero-honey.jpg"}
+                      src={
+                        adminImageViews[product._id || product.id || product.slug] === "back"
+                          ? product.backImage || product.gallery?.[1] || product.image
+                          : product.frontImage || product.gallery?.[0] || product.image
+                      }
                       alt={product.name}
                       fill
                       className="object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    <div className="absolute top-2 left-2 flex flex-col gap-1">
+                    <div className="absolute top-2 left-2 flex flex-col gap-1 z-10">
                       <span className="text-[9px] font-extrabold uppercase tracking-wider bg-[#063A23]/90 text-white px-2 py-0.5 rounded-md backdrop-blur-xs">
                         {product.category}
                       </span>
@@ -215,6 +218,40 @@ export default function ProductsView({
                           Best Seller
                         </span>
                       )}
+                    </div>
+
+                    {/* Front / Back Toggle on Admin Card */}
+                    <div className="absolute bottom-2 right-2 z-10 flex items-center gap-1 bg-black/60 backdrop-blur-md p-1 rounded-lg">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          const key = product._id || product.id || product.slug;
+                          setAdminImageViews((prev) => ({ ...prev, [key]: "front" }));
+                        }}
+                        className={`px-1.5 py-0.5 rounded text-[9px] font-bold transition-all cursor-pointer ${
+                          adminImageViews[product._id || product.id || product.slug] !== "back"
+                            ? "bg-[#C69214] text-[#063A23]"
+                            : "text-white/80 hover:text-white"
+                        }`}
+                      >
+                        Front
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          const key = product._id || product.id || product.slug;
+                          setAdminImageViews((prev) => ({ ...prev, [key]: "back" }));
+                        }}
+                        className={`px-1.5 py-0.5 rounded text-[9px] font-bold transition-all cursor-pointer ${
+                          adminImageViews[product._id || product.id || product.slug] === "back"
+                            ? "bg-[#C69214] text-[#063A23]"
+                            : "text-white/80 hover:text-white"
+                        }`}
+                      >
+                        Back
+                      </button>
                     </div>
                   </div>
 
@@ -309,13 +346,25 @@ export default function ProductsView({
                     <tr key={p._id || p.id || p.slug} className="hover:bg-[#FAF8F5]/80 transition-colors">
                       <td className="py-3.5 px-5">
                         <div className="flex items-center gap-3">
-                          <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-[#FAF8F5] shrink-0 border border-[#063A23]/10">
-                            <Image
-                              src={p.image || "/images/hero-honey.jpg"}
-                              alt={p.name}
-                              fill
-                              className="object-cover"
-                            />
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-[#FAF8F5] border border-[#063A23]/10" title="Front View">
+                              <Image
+                                src={p.frontImage || p.image || "/images/hero-honey.jpg"}
+                                alt={p.name}
+                                fill
+                                className="object-cover"
+                              />
+                            </div>
+                            {p.backImage && (
+                              <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-[#FAF8F5] border border-[#063A23]/10" title="Back Label">
+                                <Image
+                                  src={p.backImage}
+                                  alt={`${p.name} Back Label`}
+                                  fill
+                                  className="object-cover"
+                                />
+                              </div>
+                            )}
                           </div>
                           <div>
                             <h4 className="font-semibold text-sm text-[#063A23]">{p.name}</h4>

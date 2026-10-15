@@ -31,23 +31,14 @@ export async function GET(request) {
 
     const conn = await connectToDatabase();
 
-    // If MongoDB is not connected, fallback to in-memory store
+    // If MongoDB is not connected, fail explicitly with empty array
     if (!conn) {
-      if (shouldSeed) {
-        const resetList = resetMemoryProducts();
-        return NextResponse.json({
-          success: true,
-          message: `Reset in-memory catalog to ${resetList.length} products.`,
-          products: resetList,
-          source: "memory-store",
-        });
-      }
-      const products = getMemoryProducts(category);
       return NextResponse.json({
-        success: true,
-        source: "memory-store",
-        count: products.length,
-        products,
+        success: false,
+        source: "database-offline",
+        message: "Database connection unavailable. Please verify MONGODB_URI in .env.local",
+        count: 0,
+        products: [],
       });
     }
 
@@ -72,8 +63,21 @@ export async function GET(request) {
 
     let products = await Product.find(query).sort({ isBestSeller: -1, createdAt: -1 });
 
-    // Auto-seed if collection is empty
-    if (products.length === 0 && (!category || category === "All")) {
+    // Check if database contains outdated legacy demo products
+    const hasLegacyDemo = products.some((p) => p.slug === "sodagar-raw-wildflower-honey" || p.slug === "artisanal-raw-acacia-blossom-honey");
+
+    // Auto-seed if collection is empty or contains old demo data
+    if ((products.length === 0 || hasLegacyDemo) && (!category || category === "All")) {
+      await Product.deleteMany({
+        slug: {
+          $in: [
+            "sodagar-raw-wildflower-honey",
+            "artisanal-raw-acacia-blossom-honey",
+            "100-percent-virgin-raw-honeycomb-slice",
+            "golden-mustard-blossom-creamed-honey",
+          ],
+        },
+      });
       const cleanSeed = seedProducts.map(({ id, ...rest }) => rest);
       await Product.insertMany(cleanSeed);
       products = await Product.find(query).sort({ isBestSeller: -1, createdAt: -1 });
@@ -87,14 +91,16 @@ export async function GET(request) {
     });
   } catch (error) {
     console.error("Error in GET /api/products:", error);
-    const products = getMemoryProducts();
-    return NextResponse.json({
-      success: true,
-      source: "fallback",
-      count: products.length,
-      products,
-      error: error.message,
-    });
+    return NextResponse.json(
+      {
+        success: false,
+        source: "mongodb-error",
+        count: 0,
+        products: [],
+        error: error.message,
+      },
+      { status: 500 }
+    );
   }
 }
 
