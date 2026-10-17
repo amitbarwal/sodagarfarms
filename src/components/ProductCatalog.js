@@ -44,7 +44,24 @@ export default function ProductCatalog({
     loadProducts();
   }, []);
 
-  const categories = ["All", "Mono-Floral", "Wild Harvest"];
+  const categories = React.useMemo(() => {
+    const defaultOrder = [
+      "All",
+      "Mono-Floral",
+      "Wild Harvest",
+      "Ghee & Dairy",
+      "Superfoods",
+      "Spices",
+      "Digestive Wellness",
+      "Reserve Infusions",
+    ];
+    const presentCats = new Set(products.map((p) => p.category).filter(Boolean));
+    const ordered = defaultOrder.filter((cat) => cat === "All" || presentCats.has(cat));
+    presentCats.forEach((cat) => {
+      if (!ordered.includes(cat)) ordered.push(cat);
+    });
+    return ordered;
+  }, [products]);
 
   const filtered =
     selectedCategory === "All"
@@ -133,7 +150,7 @@ export default function ProductCatalog({
           </div>
         ) : displayedProducts.length === 0 ? (
           <div className="text-center py-16 bg-white rounded-3xl border border-[#063A23]/10 p-8 space-y-3">
-            <p className="text-base font-serif font-bold text-[#063A23]">No honey harvests found in this category.</p>
+            <p className="text-base font-serif font-bold text-[#063A23]">No products found in this category.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
@@ -260,7 +277,7 @@ export default function ProductCatalog({
                   {/* Weight Variant Selector */}
                   <div className="space-y-2">
                     <div className="flex items-center justify-between text-[11px] text-[#4E6558]">
-                      <span className="font-medium">Jar Weight:</span>
+                      <span className="font-medium">Size / Weight:</span>
                       {discountPercentage > 0 && (
                         <span className="text-[#146338] font-bold bg-[#146338]/10 px-2 py-0.5 rounded-full">
                           Save {discountPercentage}%
@@ -369,10 +386,10 @@ export default function ProductCatalog({
 
                 <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-md px-3 py-1 rounded-full text-[11px] text-white font-medium">
                   {modalImageIndex === 0
-                    ? "Front Bottle View"
+                    ? "Front View"
                     : modalImageIndex === 1
-                    ? "Back Bottle Label (FSSAI & Usage)"
-                    : "Studio Dual Bottle View"}
+                    ? "Back Label (FSSAI & Details)"
+                    : "Studio Dual Pack View"}
                 </div>
               </div>
 

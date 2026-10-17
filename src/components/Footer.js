@@ -85,7 +85,7 @@ export default function Footer() {
       {/* Main Footer Links */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
-          
+
           {/* Brand Info with Official Logo */}
           <div className="lg:col-span-2 space-y-4">
             <Link href="/" className="inline-block group" aria-label="Sodagar Farms - Home">
@@ -151,7 +151,7 @@ export default function Footer() {
             <div className="space-y-2.5 text-xs text-[#CADACE]">
               <p className="flex items-center gap-2">
                 <Mail className="w-3.5 h-3.5 text-[#F5D77F]" />
-                <span className="text-white">orders@sodagarfarms.com</span>
+                <span className="text-white">[EMAIL_ADDRESS]</span>
               </p>
               <p className="flex items-center gap-2">
                 <Phone className="w-3.5 h-3.5 text-[#F5D77F]" />

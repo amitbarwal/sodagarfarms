@@ -35,14 +35,13 @@ export default function ProductsPage() {
             <div ref={headerRef} className="text-center max-w-3xl mx-auto space-y-4">
               <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-white/90 border border-[#C69214]/30 text-[#8B6407] text-xs font-semibold tracking-widest uppercase shadow-xs backdrop-blur-sm">
                 <Sparkles className="w-3.5 h-3.5 text-[#C69214]" />
-                <span>Single-Origin Nectar Reserve</span>
+                <span>Single-Origin Farm Reserve & Superfoods</span>
               </div>
               <h1 className="text-3xl sm:text-5xl lg:text-6xl font-serif font-bold text-[#063A23] tracking-tight">
-                Our Artisanal Honey Harvests
+                Our Artisanal Farm Harvests
               </h1>
               <p className="text-[#4E6558] text-xs sm:text-base leading-relaxed px-2">
-                Explore 100% raw, unheated, and NMR lab-certified honey varieties harvested from wild blooms across
-                the pristine Shivalik hills and Kashmir valleys.
+                Explore 100% pure raw honey, traditional Vedic Bilona cow ghee, nutritious superfoods, and authentic ground spices handcrafted directly from our farm to your home.
               </p>
 
               {/* Guarantees Row */}

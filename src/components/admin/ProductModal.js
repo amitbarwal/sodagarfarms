@@ -34,17 +34,17 @@ function ProductModalContent({ product, onClose, onSave }) {
 
   const presetImages = [
     {
-      label: "Indian Jujube",
+      label: "Indian Jujube Honey",
       front: "/images/products/indian-jujube-honey-front.jpg",
       back: "/images/products/indian-jujube-honey-back.jpg",
     },
     {
-      label: "Indian Rosewood",
+      label: "Indian Rosewood Honey",
       front: "/images/products/indian-rosewood-honey-front.jpg",
       back: "/images/products/indian-rosewood-honey-back.jpg",
     },
     {
-      label: "Himalayan Multi Flora",
+      label: "Himalayan Multi Flora Honey",
       front: "/images/products/himalayan-multi-flora-honey-front.jpg",
       back: "/images/products/himalayan-multi-flora-honey-back.jpg",
     },
@@ -57,6 +57,56 @@ function ProductModalContent({ product, onClose, onSave }) {
       label: "Eucalyptus Honey",
       front: "/images/products/eucalyptus-honey-front.jpg",
       back: "/images/products/eucalyptus-honey-back.jpg",
+    },
+    {
+      label: "Holy Basil Honey",
+      front: "/images/products/holy-basil-honey-front.jpg",
+      back: "/images/products/holy-basil-honey-back.jpg",
+    },
+    {
+      label: "Bishop's Weed Honey",
+      front: "/images/products/bishops-weed-honey-front.jpg",
+      back: "/images/products/bishops-weed-honey-back.jpg",
+    },
+    {
+      label: "Spiti Valley Cow Ghee",
+      front: "/images/products/spiti-valley-cow-ghee-front.jpg",
+      back: "/images/products/spiti-valley-cow-ghee-back.jpg",
+    },
+    {
+      label: "Pure Gir Cow Ghee",
+      front: "/images/products/gir-cow-ghee-front.jpg",
+      back: "/images/products/gir-cow-ghee-back.jpg",
+    },
+    {
+      label: "Honey Infused Dry Fruits",
+      front: "/images/products/honey-infused-dry-fruits-front.jpg",
+      back: "/images/products/honey-infused-dry-fruits-back.jpg",
+    },
+    {
+      label: "Raw & Pure Bee Pollen",
+      front: "/images/products/raw-bee-pollen-front.jpg",
+      back: "/images/products/raw-bee-pollen-back.jpg",
+    },
+    {
+      label: "Sea Buckthorn Powder",
+      front: "/images/products/sea-buckthorn-powder-front.jpg",
+      back: "/images/products/sea-buckthorn-powder-back.jpg",
+    },
+    {
+      label: "Tummy Bliss Digestive Churan",
+      front: "/images/products/tummy-bliss-digestive-churan-front.jpg",
+      back: "/images/products/tummy-bliss-digestive-churan-back.jpg",
+    },
+    {
+      label: "Premium Turmeric Powder",
+      front: "/images/products/turmeric-powder-front.jpg",
+      back: "/images/products/turmeric-powder-back.jpg",
+    },
+    {
+      label: "Premium Red Chilli Powder",
+      front: "/images/products/red-chilli-powder-front.jpg",
+      back: "/images/products/red-chilli-powder-back.jpg",
     },
   ];
 
@@ -165,10 +215,14 @@ function ProductModalContent({ product, onClose, onSave }) {
                 onChange={(e) => setCategory(e.target.value)}
                 className="w-full bg-white border border-[#063A23]/15 focus:border-[#C69214] rounded-xl px-3 py-2 text-xs outline-none"
               >
-                <option value="Wild Harvest">Wild Harvest</option>
                 <option value="Mono-Floral">Mono-Floral</option>
-                <option value="Raw Honeycomb">Raw Honeycomb</option>
+                <option value="Wild Harvest">Wild Harvest</option>
+                <option value="Ghee & Dairy">Ghee & Dairy</option>
+                <option value="Superfoods">Superfoods</option>
+                <option value="Spices">Spices</option>
+                <option value="Digestive Wellness">Digestive Wellness</option>
                 <option value="Reserve Infusions">Reserve Infusions</option>
+                <option value="Raw Honeycomb">Raw Honeycomb</option>
               </select>
             </div>
           </div>

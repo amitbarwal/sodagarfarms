@@ -44,8 +44,7 @@ const ProductSchema = new mongoose.Schema(
     },
     category: {
       type: String,
-      enum: ["Wild Harvest", "Mono-Floral", "Raw Honeycomb", "Reserve Infusions"],
-      default: "Wild Harvest",
+      default: "Mono-Floral",
     },
     floralSource: {
       type: String,

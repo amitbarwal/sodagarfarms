@@ -35,11 +35,24 @@ export default function ProductsView({
   const [viewMode, setViewMode] = useState("grid"); // "grid" | "table"
   const [adminImageViews, setAdminImageViews] = useState({});
 
-  const categories = [
-    "All",
-    "Mono-Floral",
-    "Wild Harvest",
-  ];
+  const categories = React.useMemo(() => {
+    const defaultOrder = [
+      "All",
+      "Mono-Floral",
+      "Wild Harvest",
+      "Ghee & Dairy",
+      "Superfoods",
+      "Spices",
+      "Digestive Wellness",
+      "Reserve Infusions",
+    ];
+    const presentCats = new Set(products.map((p) => p.category).filter(Boolean));
+    const ordered = defaultOrder.filter((cat) => cat === "All" || presentCats.has(cat));
+    presentCats.forEach((cat) => {
+      if (!ordered.includes(cat)) ordered.push(cat);
+    });
+    return ordered;
+  }, [products]);
 
   const filteredProducts = products.filter((p) => {
     const matchesCat =
@@ -59,14 +72,14 @@ export default function ProductsView({
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-xl font-serif font-bold text-[#063A23]">
-              Sodagar Honey Product Catalog
+              Sodagar Farms Product Catalog
             </h2>
             <span className="text-xs bg-[#063A23]/10 text-[#063A23] font-bold px-2.5 py-0.5 rounded-full border border-[#063A23]/20">
               {products.length} Products
             </span>
           </div>
           <p className="text-xs text-[#4E6558] mt-0.5">
-            Single-origin varieties, harvest specs, packaging variants, and live storefront stock
+            Artisanal honey, pure bilona ghee, spices, superfoods, and live storefront stock
           </p>
         </div>
 
@@ -105,7 +118,7 @@ export default function ProductsView({
             className="flex-1 sm:flex-initial btn-gold px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-md cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>Add Honey</span>
+            <span>Add Product</span>
           </button>
         </div>
       </div>
