@@ -22,7 +22,7 @@ export default function Home() {
       <main className="flex-1">
         <Hero />
         <AdBanner />
-        <ProductCatalog />
+        <ProductCatalog limit={8} showViewAllButton={true} />
         <HarvestProcess />
         <PurityLabSection />
         <BrandStory />

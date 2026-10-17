@@ -63,8 +63,8 @@ export default function ProductsPage() {
           </div>
         </section>
 
-        {/* Full Interactive Product Catalog */}
-        <ProductCatalog showHeader={false} />
+        {/* Full Interactive Product Catalog with 4-Column Grid & Pagination */}
+        <ProductCatalog showHeader={false} enablePagination={true} itemsPerPage={8} />
 
         {/* Informative Quality Note */}
         <section className="py-16 bg-[#FAF8F5] border-t border-[#063A23]/10">

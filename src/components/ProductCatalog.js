@@ -2,18 +2,36 @@
 
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import { Star, ShieldCheck, Sparkles, Eye, Send, RotateCw, CheckCircle2, Loader2 } from "lucide-react";
+import Link from "next/link";
+import {
+  Star,
+  ShieldCheck,
+  Sparkles,
+  Eye,
+  Send,
+  RotateCw,
+  CheckCircle2,
+  Loader2,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import OrderRequestModal from "@/components/OrderRequestModal";
 
 export default function ProductCatalog({
   limit = null,
-  title = "Our Pure Honey Collection",
+  title = "Our Pure Honey & Farm Collection",
+  subtitle = "100% raw unpasteurized honey, traditional Vedic Bilona cow ghee, superfoods & pure ground spices directly from our ethical farm and apiaries in Haryana. Toggle between Front & Back label views to inspect bottle certifications and purity specs.",
   showFilters = true,
   showHeader = true,
+  showViewAllButton = false,
+  enablePagination = false,
+  itemsPerPage = 8,
 }) {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [currentPage, setCurrentPage] = useState(1);
   const [selectedVariants, setSelectedVariants] = useState({});
   const [activeModalProduct, setActiveModalProduct] = useState(null);
   const [modalImageIndex, setModalImageIndex] = useState(0);
@@ -63,12 +81,24 @@ export default function ProductCatalog({
     return ordered;
   }, [products]);
 
+  const handleSelectCategory = (cat) => {
+    setSelectedCategory(cat);
+    setCurrentPage(1);
+  };
+
   const filtered =
     selectedCategory === "All"
       ? products
       : products.filter((p) => p.category === selectedCategory);
 
-  const displayedProducts = limit ? filtered.slice(0, limit) : filtered;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / itemsPerPage));
+  const startIndex = (currentPage - 1) * itemsPerPage;
+
+  const displayedProducts = enablePagination
+    ? filtered.slice(startIndex, startIndex + itemsPerPage)
+    : limit
+    ? filtered.slice(0, limit)
+    : filtered;
 
   const handleSelectVariant = (productId, variant) => {
     setSelectedVariants((prev) => ({
@@ -111,8 +141,7 @@ export default function ProductCatalog({
               {title}
             </h2>
             <p className="text-[#4E6558] text-sm sm:text-base leading-relaxed">
-              100% raw, cold-extracted small batch honey from our ethical apiaries in Haryana.
-              Toggle between Front &amp; Back label views to inspect bottle certifications and purity specs.
+              {subtitle}
             </p>
           </div>
         )}
@@ -123,7 +152,7 @@ export default function ProductCatalog({
             {categories.map((category) => (
               <button
                 key={category}
-                onClick={() => setSelectedCategory(category)}
+                onClick={() => handleSelectCategory(category)}
                 className={`px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer shrink-0 min-h-[38px] ${
                   selectedCategory === category
                     ? "btn-gold shadow-sm scale-105"
@@ -138,13 +167,14 @@ export default function ProductCatalog({
 
         {/* Product Cards Grid */}
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
-            {[1, 2, 3].map((n) => (
-              <div key={n} className="bg-white rounded-3xl border border-[#063A23]/10 p-6 space-y-4 animate-pulse">
-                <div className="aspect-[4/3] rounded-2xl bg-[#F5F2EB]" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+              <div key={n} className="bg-white rounded-2xl border border-[#063A23]/10 p-4 space-y-3.5 animate-pulse flex flex-col">
+                <div className="aspect-[4/5] rounded-xl bg-[#F5F2EB]" />
+                <div className="h-4 bg-[#F5F2EB] rounded-lg w-1/3" />
                 <div className="h-5 bg-[#F5F2EB] rounded-lg w-3/4" />
-                <div className="h-4 bg-[#F5F2EB] rounded-lg w-1/2" />
-                <div className="h-10 bg-[#F5F2EB] rounded-xl" />
+                <div className="h-8 bg-[#F5F2EB] rounded-lg w-full" />
+                <div className="h-9 bg-[#F5F2EB] rounded-xl mt-auto" />
               </div>
             ))}
           </div>
@@ -153,7 +183,7 @@ export default function ProductCatalog({
             <p className="text-base font-serif font-bold text-[#063A23]">No products found in this category.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
             {displayedProducts.map((product) => {
               const prodId = product._id || product.id || product.slug;
               const currentVariant = selectedVariants[prodId] || product.variants[0];
@@ -170,173 +200,247 @@ export default function ProductCatalog({
               return (
                 <div
                   key={prodId}
-                  className="group bg-white rounded-3xl border border-[#063A23]/10 hover:border-[#C69214]/50 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden"
+                  className="group bg-white rounded-2xl border border-[#063A23]/10 hover:border-[#C69214]/60 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden h-full"
                 >
-                {/* Product Image & Front/Back Switcher */}
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F5F2EB]">
-                  <Image
-                    src={displayImage}
-                    alt={`${product.name} - ${currentView === "back" ? "Back Label & Nutritional Info" : "Front Bottle View"}`}
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  
-                  {/* Single Clean Badge */}
-                  <div className="absolute top-3.5 left-3.5 z-10 flex flex-col gap-1.5">
-                    {product.isBestSeller ? (
-                      <span className="btn-gold text-[10px] font-bold px-3 py-1 rounded-full shadow-sm uppercase tracking-wider">
-                        ★ Bestseller
-                      </span>
-                    ) : product.isNewHarvest ? (
-                      <span className="bg-[#063A23] text-white text-[10px] font-bold px-3 py-1 rounded-full shadow-sm uppercase tracking-wider">
-                        New Harvest
-                      </span>
-                    ) : (
-                      <span className="bg-white/90 backdrop-blur-md text-[#063A23] text-[10px] font-bold px-3 py-1 rounded-full shadow-sm border border-[#063A23]/10">
-                        NMR Certified
-                      </span>
-                    )}
+                  {/* Product Image Area - Aspect 4:5 with object-contain to fully show jars & pouches */}
+                  <div className="relative aspect-[4/5] w-full bg-gradient-to-b from-[#FAF8F5] via-[#F4EFE6] to-[#EAE4D7] overflow-hidden flex items-center justify-center p-3">
+                    <Image
+                      src={displayImage}
+                      alt={`${product.name} - ${currentView === "back" ? "Back Label" : "Front View"}`}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      className="object-contain p-2 group-hover:scale-105 transition-transform duration-500 drop-shadow-md"
+                    />
 
-                    {product.netWeight && (
-                      <span className="bg-white/90 backdrop-blur-md text-[#063A23] text-[9px] font-bold px-2 py-0.5 rounded-md shadow-xs border border-[#063A23]/10 w-fit">
-                        Net Wt: {product.netWeight}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Quick View Button */}
-                  <button
-                    onClick={() => handleOpenQuickView(product)}
-                    className="absolute top-3.5 right-3.5 z-10 p-2 rounded-full bg-white/90 hover:bg-white text-[#063A23] shadow-md transition-all opacity-90 group-hover:opacity-100 cursor-pointer"
-                    title="Inspect Bottle Gallery & Label"
-                  >
-                    <Eye className="w-4 h-4 text-[#063A23]" />
-                  </button>
-
-                  {/* Front / Back Toggle Buttons on Image */}
-                  <div className="absolute bottom-3 right-3 z-10 flex items-center gap-1 bg-black/60 backdrop-blur-md p-1 rounded-xl shadow-md border border-white/10">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleToggleCardView(prodId, "front");
-                      }}
-                      className={`px-2.5 py-1 text-[10px] font-bold rounded-lg transition-all cursor-pointer ${
-                        currentView === "front"
-                          ? "bg-[#C69214] text-[#063A23] shadow-xs"
-                          : "text-white/80 hover:text-white"
-                      }`}
-                    >
-                      Front
-                    </button>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleToggleCardView(prodId, "back");
-                      }}
-                      className={`px-2.5 py-1 text-[10px] font-bold rounded-lg transition-all cursor-pointer ${
-                        currentView === "back"
-                          ? "bg-[#C69214] text-[#063A23] shadow-xs"
-                          : "text-white/80 hover:text-white"
-                      }`}
-                    >
-                      Back Label
-                    </button>
-                  </div>
-
-                  {/* Floral Region Pill */}
-                  <div className="absolute bottom-3 left-3 z-10 bg-black/50 backdrop-blur-md px-3 py-1 rounded-full text-[11px] text-white/95 font-medium flex items-center gap-1.5 pointer-events-none">
-                    <span>🌸</span>
-                    <span className="truncate max-w-[140px] sm:max-w-[160px]">{product.floralSource}</span>
-                  </div>
-                </div>
-
-                {/* Minimalist Card Body */}
-                <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
-                  <div className="space-y-1.5">
-                    {/* Rating & Origin */}
-                    <div className="flex items-center justify-between text-xs text-[#4E6558]">
-                      <div className="flex items-center gap-1 text-[#C69214] font-semibold">
-                        <Star className="w-3.5 h-3.5 fill-current" />
-                        <span className="text-[#063A23]">{product.rating}</span>
-                        <span className="text-[#4E6558]/80 text-[11px]">({product.reviewCount})</span>
-                      </div>
-                      <span className="text-[11px] text-[#4E6558] font-medium">{product.harvestRegion}</span>
-                    </div>
-
-                    {/* Title */}
-                    <h3 className="text-lg sm:text-xl font-serif font-bold text-[#063A23] group-hover:text-[#8B6407] transition-colors line-clamp-1">
-                      {product.name}
-                    </h3>
-                    <p className="text-xs text-[#4E6558] line-clamp-2">
-                      {product.subtitle || product.description}
-                    </p>
-                  </div>
-
-                  {/* Weight Variant Selector */}
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-[11px] text-[#4E6558]">
-                      <span className="font-medium">Size / Weight:</span>
-                      {discountPercentage > 0 && (
-                        <span className="text-[#146338] font-bold bg-[#146338]/10 px-2 py-0.5 rounded-full">
-                          Save {discountPercentage}%
+                    {/* Top Status Badge */}
+                    <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5">
+                      {product.isBestSeller ? (
+                        <span className="btn-gold text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-xs uppercase tracking-wider">
+                          ★ Bestseller
+                        </span>
+                      ) : product.isNewHarvest ? (
+                        <span className="bg-[#063A23] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-xs uppercase tracking-wider">
+                          New Harvest
+                        </span>
+                      ) : (
+                        <span className="bg-white/95 backdrop-blur-xs text-[#063A23] text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-xs border border-[#063A23]/15">
+                          NMR Certified
                         </span>
                       )}
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2">
-                      {product.variants.map((variant) => {
-                        const isSelected = currentVariant?.weight === variant.weight;
-                        return (
-                          <button
-                            key={variant.weight}
-                            type="button"
-                            onClick={() => handleSelectVariant(prodId, variant)}
-                            className={`py-1.5 px-2 text-xs font-semibold rounded-xl border transition-all text-center cursor-pointer ${
-                              isSelected
-                                ? "bg-[#063A23] border-[#063A23] text-white shadow-xs"
-                                : "bg-[#FAF8F5] border-[#063A23]/10 text-[#4E6558] hover:border-[#C69214] hover:text-[#063A23]"
-                            }`}
-                          >
-                            <span>{variant.weight}</span>
-                          </button>
-                        );
-                      })}
+                    {/* Quick View Button */}
+                    <button
+                      type="button"
+                      onClick={() => handleOpenQuickView(product)}
+                      className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-[#063A23] shadow-md transition-all flex items-center justify-center cursor-pointer hover:scale-105 border border-[#063A23]/10"
+                      title="Quick View Details & Full Label"
+                      aria-label="Quick View"
+                    >
+                      <Eye className="w-4 h-4 text-[#063A23]" />
+                    </button>
+
+                    {/* Minimalist Front / Back Segmented Control */}
+                    <div className="absolute bottom-2.5 right-2.5 z-10 flex items-center gap-0.5 bg-black/65 backdrop-blur-md p-0.5 rounded-lg border border-white/15 shadow-md">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleToggleCardView(prodId, "front");
+                        }}
+                        className={`px-2 py-0.5 text-[9px] font-bold rounded-md transition-all cursor-pointer ${
+                          currentView === "front"
+                            ? "bg-[#C69214] text-[#063A23] shadow-2xs font-extrabold"
+                            : "text-white/80 hover:text-white"
+                        }`}
+                      >
+                        Front
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleToggleCardView(prodId, "back");
+                        }}
+                        className={`px-2 py-0.5 text-[9px] font-bold rounded-md transition-all cursor-pointer ${
+                          currentView === "back"
+                            ? "bg-[#C69214] text-[#063A23] shadow-2xs font-extrabold"
+                            : "text-white/80 hover:text-white"
+                        }`}
+                      >
+                        Back
+                      </button>
                     </div>
                   </div>
 
-                  {/* Price and Add to Pot Button */}
-                  <div className="pt-2 border-t border-[#063A23]/10 flex items-center justify-between gap-3">
-                    <div>
-                      <div className="flex items-baseline gap-1.5">
-                        <span className="text-xl sm:text-2xl font-bold font-serif text-[#063A23]">
-                          ₹{currentVariant.price}
+                  {/* Structured Uniform Card Body */}
+                  <div className="p-4 sm:p-4.5 flex-1 flex flex-col justify-between space-y-3">
+                    <div className="space-y-1.5">
+                      {/* Category Tag & Rating Header */}
+                      <div className="flex items-center justify-between text-[11px] font-medium text-[#4E6558] pt-0.5">
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#9A7009] bg-[#C69214]/15 px-2 py-0.5 rounded-md truncate max-w-[130px]">
+                          {product.category || "Farm Reserve"}
                         </span>
-                        {currentVariant.originalPrice && (
-                          <span className="text-xs text-[#4E6558]/60 line-through">
-                            ₹{currentVariant.originalPrice}
+                        <div className="flex items-center gap-1 text-[#C69214] font-semibold shrink-0">
+                          <Star className="w-3 h-3 fill-current" />
+                          <span className="text-[#063A23] font-bold text-[11px]">{product.rating}</span>
+                          <span className="text-[#4E6558]/70 text-[10px]">({product.reviewCount})</span>
+                        </div>
+                      </div>
+
+                      {/* Product Title - Uniform 1 Line */}
+                      <h3
+                        className="text-[15px] sm:text-base font-serif font-bold text-[#063A23] group-hover:text-[#8B6407] transition-colors truncate block title-font pt-0.5"
+                        title={product.name}
+                      >
+                        {product.name}
+                      </h3>
+
+                      {/* Subtitle / Short Description - Uniform 2 Lines */}
+                      <p className="text-[11px] text-[#4E6558] line-clamp-2 h-7.5 leading-snug">
+                        {product.subtitle || product.description}
+                      </p>
+                    </div>
+
+                    {/* Weight / Variant Selector - Uniform Height */}
+                    <div className="pt-1">
+                      <div className="flex items-center justify-between gap-1.5 h-8">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          {product.variants.map((variant) => {
+                            const isSelected = currentVariant?.weight === variant.weight;
+                            return (
+                              <button
+                                key={variant.weight}
+                                type="button"
+                                onClick={() => handleSelectVariant(prodId, variant)}
+                                className={`py-1 px-2.5 text-[11px] font-semibold rounded-lg border transition-all cursor-pointer ${
+                                  isSelected
+                                    ? "bg-[#063A23] border-[#063A23] text-white shadow-2xs font-bold"
+                                    : "bg-[#FAF8F5] border-[#063A23]/15 text-[#4E6558] hover:border-[#C69214] hover:text-[#063A23]"
+                                }`}
+                              >
+                                {variant.weight}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {discountPercentage > 0 && (
+                          <span className="text-[10px] text-[#146338] font-bold bg-[#146338]/10 px-2 py-0.5 rounded-md border border-[#146338]/20 shrink-0">
+                            Save {discountPercentage}%
                           </span>
                         )}
                       </div>
-                      <span className="text-[10px] text-[#4E6558]/80 block">Glass Jar • Small Batch</span>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => handleOpenOrderRequest(product, currentVariant)}
-                      className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl font-bold text-[11px] sm:text-xs uppercase tracking-wider transition-all duration-200 cursor-pointer shadow-sm active:scale-95 btn-gold text-[#063A23] shrink-0 min-h-[40px]"
-                    >
-                      <Send className="w-3.5 h-3.5 shrink-0" />
-                      <span>Request Order</span>
-                    </button>
+                    {/* Bottom Pricing & Request Order Row */}
+                    <div className="pt-2.5 border-t border-[#063A23]/10 flex items-center justify-between gap-2 mt-auto">
+                      <div>
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="text-lg sm:text-xl font-bold font-serif text-[#063A23]">
+                            ₹{currentVariant.price}
+                          </span>
+                          {currentVariant.originalPrice && currentVariant.originalPrice > currentVariant.price && (
+                            <span className="text-[11px] text-[#4E6558]/60 line-through">
+                              ₹{currentVariant.originalPrice}
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-[10px] text-[#4E6558]/75 block truncate max-w-[105px]">
+                          {product.netWeight || currentVariant.weight} • Batch
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => handleOpenOrderRequest(product, currentVariant)}
+                        className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl font-bold text-[10px] sm:text-[11px] uppercase tracking-wider transition-all duration-200 cursor-pointer shadow-xs active:scale-95 btn-gold text-[#063A23] shrink-0 min-h-[36px]"
+                      >
+                        <Send className="w-3 h-3 shrink-0" />
+                        <span>Order</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* View All Products Button (e.g. for Home Page 4x2 showcase) */}
+        {showViewAllButton && (
+          <div className="mt-12 sm:mt-14 text-center">
+            <Link
+              href="/products"
+              className="inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-2xl btn-gold text-[#063A23] font-bold text-xs sm:text-sm tracking-wider uppercase shadow-md hover:shadow-xl transition-all duration-300 hover:scale-105 cursor-pointer"
+            >
+              <span>View All Products ({products.length})</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        )}
+
+        {/* Pagination Controls (for Products Page) */}
+        {enablePagination && totalPages > 1 && (
+          <div className="mt-12 sm:mt-14 flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 border-t border-[#063A23]/10">
+            <p className="text-xs text-[#4E6558] font-medium">
+              Showing <span className="font-bold text-[#063A23]">{startIndex + 1}</span>–
+              <span className="font-bold text-[#063A23]">{Math.min(startIndex + itemsPerPage, filtered.length)}</span> of{" "}
+              <span className="font-bold text-[#063A23]">{filtered.length}</span> products
+            </p>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setCurrentPage((p) => Math.max(p - 1, 1));
+                  const el = document.getElementById("products");
+                  if (el) el.scrollIntoView({ behavior: "smooth" });
+                }}
+                disabled={currentPage === 1}
+                className="px-3.5 py-2 rounded-xl border border-[#063A23]/15 text-xs font-semibold text-[#063A23] bg-white hover:bg-[#F5F2EB] disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                <span>Previous</span>
+              </button>
+
+              <div className="flex items-center gap-1.5">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+                  <button
+                    key={pageNum}
+                    type="button"
+                    onClick={() => {
+                      setCurrentPage(pageNum);
+                      const el = document.getElementById("products");
+                      if (el) el.scrollIntoView({ behavior: "smooth" });
+                    }}
+                    className={`w-9 h-9 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${
+                      currentPage === pageNum
+                        ? "btn-gold shadow-xs scale-105"
+                        : "bg-white text-[#4E6558] hover:bg-[#F5F2EB] hover:text-[#063A23] border border-[#063A23]/10 shadow-2xs"
+                    }`}
+                  >
+                    {pageNum}
+                  </button>
+                ))}
               </div>
-            );
-          })}
-        </div>
-      )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setCurrentPage((p) => Math.min(p + 1, totalPages));
+                  const el = document.getElementById("products");
+                  if (el) el.scrollIntoView({ behavior: "smooth" });
+                }}
+                disabled={currentPage === totalPages}
+                className="px-3.5 py-2 rounded-xl border border-[#063A23]/15 text-xs font-semibold text-[#063A23] bg-white hover:bg-[#F5F2EB] disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
+              >
+                <span>Next</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
 
       </div>
 
