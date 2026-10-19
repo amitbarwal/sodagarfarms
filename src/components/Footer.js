@@ -4,8 +4,10 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ShieldCheck, Sparkles, Send, Check, Phone, Mail, MapPin } from "lucide-react";
+import { useStoreSettings } from "@/context/StoreSettingsContext";
 
 export default function Footer() {
+  const { settings, cleanPhone } = useStoreSettings();
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
@@ -21,8 +23,8 @@ export default function Footer() {
             customerName: "Newsletter Subscriber",
             email: email.trim(),
             type: "enquiry",
-            subject: "Newsletter 10% Off Offer Subscription",
-            message: "User subscribed to newsletter and requested SODAGAR10 coupon.",
+            subject: "Newsletter Subscription",
+            message: "User subscribed to newsletter for seasonal harvest updates.",
             source: "Website Footer Form",
           }),
         });
@@ -45,10 +47,10 @@ export default function Footer() {
                 Join The Honey Connoisseurs Circle
               </span>
               <h3 className="text-2xl sm:text-3xl font-serif font-bold text-white">
-                Receive 10% Off Your First Jar
+                Stay Connected With Our Apiaries
               </h3>
               <p className="text-xs sm:text-sm text-[#CADACE]">
-                Subscribe for private invitations to seasonal harvest releases, beekeeping journals, and certified lab purity reports.
+                Subscribe for private invitations to seasonal harvest releases, traditional beekeeping journals, and certified lab purity reports.
               </p>
             </div>
 
@@ -56,7 +58,7 @@ export default function Footer() {
               {subscribed ? (
                 <div className="flex items-center gap-2 bg-[#063A23] border border-[#2E9353] text-[#FAF8F5] px-6 py-3.5 rounded-xl text-sm font-semibold shadow-md">
                   <Check className="w-4 h-4 text-[#2E9353]" />
-                  <span>Welcome to the hive! Use promo code: <strong className="text-[#F5D77F]">SODAGAR10</strong></span>
+                  <span>Welcome to the hive! Thank you for subscribing to our harvest updates.</span>
                 </div>
               ) : (
                 <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-2 w-full max-w-md">
@@ -151,15 +153,25 @@ export default function Footer() {
             <div className="space-y-2.5 text-xs text-[#CADACE]">
               <p className="flex items-center gap-2">
                 <Mail className="w-3.5 h-3.5 text-[#F5D77F]" />
-                <span className="text-white">[EMAIL_ADDRESS]</span>
+                <a
+                  href={`mailto:${settings.email || "orders@sodagarfarms.com"}`}
+                  className="text-white hover:text-[#F5D77F] transition-colors"
+                >
+                  {settings.email || "orders@sodagarfarms.com"}
+                </a>
               </p>
               <p className="flex items-center gap-2">
                 <Phone className="w-3.5 h-3.5 text-[#F5D77F]" />
-                <span className="text-white">+91 98765 00000</span>
+                <a
+                  href={`tel:${settings.phone || "+919876543210"}`}
+                  className="text-white hover:text-[#F5D77F] transition-colors font-mono"
+                >
+                  {settings.phone || "+91 98765 43210"}
+                </a>
               </p>
               <p className="flex items-start gap-2">
                 <MapPin className="w-3.5 h-3.5 text-[#F5D77F] shrink-0 mt-0.5" />
-                <span>Shivalik Foothills Apiaries &amp; Orchards, India</span>
+                <span>{settings.address || "Shivalik Foothills Apiaries & Orchards, India"}</span>
               </p>
             </div>
           </div>
@@ -168,7 +180,17 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="pt-10 mt-12 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#A3B8AD]">
-          <p>© {new Date().getFullYear()} Sodagar Farms. All Rights Reserved. Pure • Natural • Organic.</p>
+          <p>
+            © 2026 {settings.farmName || "Sodagar Farms"}. All Rights Reserved. Devloped by{" "}
+            <a
+              href="https://agency.ngadm.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-white hover:text-[#F5D77F] underline transition-colors font-medium"
+            >
+              NextGen Agency
+            </a>
+          </p>
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 sm:gap-5 text-center sm:text-left">
             <Link href="/privacy-policy" className="hover:text-[#F5D77F] transition-colors">Privacy Policy</Link>
             <Link href="/contact" className="hover:text-[#F5D77F] transition-colors">Support</Link>

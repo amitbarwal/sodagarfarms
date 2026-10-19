@@ -38,13 +38,10 @@ export default function ProductsView({
   const categories = React.useMemo(() => {
     const defaultOrder = [
       "All",
-      "Mono-Floral",
-      "Wild Harvest",
-      "Ghee & Dairy",
-      "Superfoods",
-      "Spices",
-      "Digestive Wellness",
-      "Reserve Infusions",
+      "Honey",
+      "Dry Fruits",
+      "Masala",
+      "Butter",
     ];
     const presentCats = new Set(products.map((p) => p.category).filter(Boolean));
     const ordered = defaultOrder.filter((cat) => cat === "All" || presentCats.has(cat));
@@ -60,8 +57,9 @@ export default function ProductsView({
     const term = searchTerm.toLowerCase();
     const matchesSearch =
       p.name?.toLowerCase().includes(term) ||
-      p.floralSource?.toLowerCase().includes(term) ||
-      p.harvestRegion?.toLowerCase().includes(term);
+      p.shortDescription?.toLowerCase().includes(term) ||
+      p.subtitle?.toLowerCase().includes(term) ||
+      p.category?.toLowerCase().includes(term);
     return matchesCat && matchesSearch;
   });
 
@@ -285,11 +283,8 @@ export default function ProductsView({
                     <h4 className="font-serif font-bold text-sm text-[#063A23] line-clamp-1">
                       {product.name}
                     </h4>
-                    <p className="text-[11px] text-[#4E6558] line-clamp-1 mt-0.5">
-                      {product.floralSource}
-                    </p>
-                    <p className="text-[10px] text-[#4E6558]/70 italic mt-0.5">
-                      {product.harvestRegion}
+                    <p className="text-[11px] text-[#4E6558] line-clamp-2 mt-0.5 leading-snug">
+                      {product.shortDescription || product.subtitle || product.description}
                     </p>
                   </div>
 
@@ -318,16 +313,25 @@ export default function ProductsView({
                   <div className="flex items-center justify-between text-[10px]">
                     <div className="flex items-center gap-1 text-[#146338] font-semibold">
                       <ShieldCheck className="w-3.5 h-3.5" />
-                      <span>{product.purityScore || 99.8}% NMR Tested</span>
+                      <span>{product.category || "Farm Harvest"}</span>
                     </div>
 
                     <span className="text-[#4E6558]">
-                      Moisture: {product.moistureLevel || "<18%"}
+                      {product.variants?.length || 1} size option{product.variants?.length !== 1 ? "s" : ""}
                     </span>
                   </div>
 
                   {/* Actions buttons */}
                   <div className="flex items-center gap-2 pt-1">
+                    <a
+                      href={`/products/${product.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-1.5 rounded-xl text-[#063A23] hover:text-[#8B6407] hover:bg-[#FAF8F5] border border-[#063A23]/15 transition-colors"
+                      title="View Live Storefront Page"
+                    >
+                      <ExternalLink className="w-4 h-4" />
+                    </a>
                     <button
                       onClick={() => onOpenEditProduct(product)}
                       className="flex-1 inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#FAF3DE] text-[#063A23] border border-[#063A23]/15 text-xs font-semibold cursor-pointer transition-colors"
@@ -357,10 +361,9 @@ export default function ProductsView({
                 <tr>
                   <th className="py-3 px-5">Product</th>
                   <th className="py-3 px-4">Category</th>
-                  <th className="py-3 px-4">Floral Source</th>
+                  <th className="py-3 px-4">Short Description</th>
                   <th className="py-3 px-4">Base Price</th>
-                  <th className="py-3 px-4">NMR Purity</th>
-                  <th className="py-3 px-4">Moisture</th>
+                  <th className="py-3 px-4">Packaging Sizes</th>
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
@@ -371,43 +374,43 @@ export default function ProductsView({
                     <tr key={p._id || p.id || p.slug} className="hover:bg-[#FAF8F5]/80 transition-colors">
                       <td className="py-3.5 px-5">
                         <div className="flex items-center gap-3">
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-[#FAF8F5] border border-[#063A23]/10" title="Front View">
-                              <Image
-                                src={p.frontImage || p.image || "/images/hero-honey.jpg"}
-                                alt={p.name}
-                                fill
-                                className="object-cover"
-                              />
-                            </div>
-                            {p.backImage && (
-                              <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-[#FAF8F5] border border-[#063A23]/10" title="Back Label">
-                                <Image
-                                  src={p.backImage}
-                                  alt={`${p.name} Back Label`}
-                                  fill
-                                  className="object-cover"
-                                />
-                              </div>
-                            )}
+                          <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-[#FAF8F5] border border-[#063A23]/10 shrink-0">
+                            <Image
+                              src={p.frontImage || p.image || "/images/hero-honey.jpg"}
+                              alt={p.name}
+                              fill
+                              className="object-cover"
+                            />
                           </div>
                           <div>
                             <h4 className="font-semibold text-sm text-[#063A23]">{p.name}</h4>
-                            <span className="text-[10px] text-[#4E6558]">{p.harvestRegion}</span>
+                            <span className="text-[10px] text-[#4E6558]">{p.category}</span>
                           </div>
                         </div>
                       </td>
                       <td className="py-3.5 px-4">
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#063A23]/10 text-[#063A23]">
+                        <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#063A23]/10 text-[#063A23]">
                           {p.category}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 font-medium text-[#4E6558]">{p.floralSource}</td>
+                      <td className="py-3.5 px-4 text-[#4E6558] max-w-xs truncate font-medium">
+                        {p.shortDescription || p.subtitle || p.description}
+                      </td>
                       <td className="py-3.5 px-4 font-bold font-serif text-[#063A23]">₹{basePrice}</td>
-                      <td className="py-3.5 px-4 text-[#146338] font-bold">{p.purityScore || 99.8}%</td>
-                      <td className="py-3.5 px-4 text-[#4E6558]">{p.moistureLevel || "<18%"}</td>
+                      <td className="py-3.5 px-4 text-[#4E6558]">
+                        {p.variants?.map((v) => v.weight).join(", ") || "Standard"}
+                      </td>
                       <td className="py-3.5 px-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
+                          <a
+                            href={`/products/${p.slug}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="p-1.5 rounded-lg text-[#063A23] hover:text-[#8B6407] hover:bg-[#FAF8F5] transition-colors"
+                            title="View Live Storefront Page"
+                          >
+                            <ExternalLink className="w-4 h-4" />
+                          </a>
                           <button
                             onClick={() => onOpenEditProduct(p)}
                             className="p-1.5 rounded-lg text-[#063A23] hover:bg-[#FAF8F5]"

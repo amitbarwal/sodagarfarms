@@ -47,9 +47,14 @@ const OrderLeadSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["New", "Contacted", "Completed", "Cancelled"],
+      enum: ["New", "Contacted", "Completed", "Cancelled", "Closed"],
       default: "New",
       index: true,
+    },
+    closeReason: {
+      type: String,
+      default: "",
+      trim: true,
     },
     notes: {
       type: String,

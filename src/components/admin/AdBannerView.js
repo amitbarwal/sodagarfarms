@@ -19,11 +19,10 @@ import {
 export default function AdBannerView({ triggerNotice }) {
   const [banner, setBanner] = useState({
     isActive: true,
-    badge: "Festival Harvest Special",
-    title: "Festive Season Nectar: Flat 15% OFF On All Single-Origin Honeys!",
-    description: "Experience 100% pure, unpasteurized honey harvested straight from ethical apiaries. Use code SODAGAR15 at order request or WhatsApp checkout.",
-    couponCode: "SODAGAR15",
-    buttonText: "Claim 15% OFF Honey",
+    badge: "Fresh Seasonal Harvest 2026",
+    title: "100% Pure, Raw & Unheated Artisanal Honey — Direct From Our Apiaries",
+    description: "Experience genuine single-origin honey cold-extracted below 40°C straight from ethical apiaries in Haryana. Zero sugar adulteration guaranteed.",
+    buttonText: "Explore Pure Honey",
     buttonLink: "#products",
     bannerStyle: "gold-festive",
   });
@@ -151,12 +150,6 @@ export default function AdBannerView({ triggerNotice }) {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                  {banner.couponCode && (
-                    <div className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 border border-dashed border-[#F5D77F]/60 text-xs font-mono font-bold text-[#F5D77F]">
-                      <Tag className="w-3 h-3 text-[#F5D77F]" />
-                      <span>{banner.couponCode}</span>
-                    </div>
-                  )}
                   <div className="px-4 py-2 rounded-xl btn-gold text-xs font-bold uppercase tracking-wider text-[#063A23] flex items-center gap-1.5 shadow-sm">
                     <span>{banner.buttonText || "Shop Now"}</span>
                     <ArrowRight className="w-3 h-3" />
@@ -212,31 +205,29 @@ export default function AdBannerView({ triggerNotice }) {
               type="button"
               onClick={() =>
                 applyPreset({
-                  badge: "Festive Season Special",
-                  title: "Festival of Health: Flat 15% OFF On All Single-Origin Honeys!",
-                  description: "Celebrate wellness with 100% raw, unheated honey straight from nomadic apiaries. Use code SODAGAR15 at order request or WhatsApp checkout.",
-                  couponCode: "SODAGAR15",
-                  buttonText: "Claim 15% OFF",
+                  badge: "2026 Fresh Harvest",
+                  title: "Artisanal Raw Bee Honey — Straight From Nomadic Apiaries",
+                  description: "100% unpasteurized single-origin honey cold-extracted below 40°C in small batches. Zero ultra-filtration.",
+                  buttonText: "Explore Collection",
                 })
               }
               className="text-xs px-3 py-1.5 rounded-lg bg-[#FAF8F5] hover:bg-[#F4EFE6] border border-[#063A23]/15 text-[#063A23] font-medium transition-colors cursor-pointer"
             >
-              🎉 Festive 15% OFF
+              🍯 Fresh Harvest
             </button>
             <button
               type="button"
               onClick={() =>
                 applyPreset({
-                  badge: "Fresh Autumn Harvest",
-                  title: "New Jujube & Rosewood Harvest: Free Gift Jar On Orders Above ₹1,499!",
-                  description: "Freshly cold-extracted below 40°C from our Haryana and Shivalik apiaries. Limited unpasteurized reserve.",
-                  couponCode: "AUTUMNBLOOM",
-                  buttonText: "Explore New Harvest",
+                  badge: "Farm Pure Vedic Ghee",
+                  title: "Traditional Bilona Cow Ghee Handcrafted in Small Earthen Pots",
+                  description: "Prepared from cultured curd of indigenous grass-fed cows following ancient Vedic traditions.",
+                  buttonText: "Explore Pure Ghee",
                 })
               }
               className="text-xs px-3 py-1.5 rounded-lg bg-[#FAF8F5] hover:bg-[#F4EFE6] border border-[#063A23]/15 text-[#063A23] font-medium transition-colors cursor-pointer"
             >
-              🍁 Fresh Harvest Special
+              🐄 Vedic Bilona Ghee
             </button>
             <button
               type="button"
@@ -245,45 +236,29 @@ export default function AdBannerView({ triggerNotice }) {
                   badge: "NMR Purity Guarantee",
                   title: "100% Laboratory Tested Pure Raw Bee Honey — Direct From Beekeeper",
                   description: "Zero added sugar, zero corn syrup, zero ultra-filtration. Certified below 18% natural hive moisture.",
-                  couponCode: "PUREHONEY10",
                   buttonText: "Shop Pure Honey",
                 })
               }
               className="text-xs px-3 py-1.5 rounded-lg bg-[#FAF8F5] hover:bg-[#F4EFE6] border border-[#063A23]/15 text-[#063A23] font-medium transition-colors cursor-pointer"
             >
-              🍯 Pure Apiary Guarantee
+              ✨ Pure Apiary Guarantee
             </button>
           </div>
         </div>
 
         {/* Form Fields */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs font-semibold text-[#063A23] mb-1">
-              Badge Pill Text *
-            </label>
-            <input
-              type="text"
-              required
-              value={banner.badge || ""}
-              onChange={(e) => setBanner({ ...banner, badge: e.target.value })}
-              placeholder="e.g. Festival Harvest Special"
-              className="w-full bg-[#FAF8F5] border border-[#063A23]/15 focus:border-[#C69214] rounded-xl px-3.5 py-2.5 text-xs text-[#063A23] outline-none shadow-2xs"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-[#063A23] mb-1">
-              Coupon Code (Optional)
-            </label>
-            <input
-              type="text"
-              value={banner.couponCode || ""}
-              onChange={(e) => setBanner({ ...banner, couponCode: e.target.value.toUpperCase() })}
-              placeholder="e.g. SODAGAR15"
-              className="w-full bg-[#FAF8F5] border border-[#063A23]/15 focus:border-[#C69214] rounded-xl px-3.5 py-2.5 text-xs text-[#063A23] font-mono outline-none shadow-2xs uppercase"
-            />
-          </div>
+        <div>
+          <label className="block text-xs font-semibold text-[#063A23] mb-1">
+            Badge Pill Text *
+          </label>
+          <input
+            type="text"
+            required
+            value={banner.badge || ""}
+            onChange={(e) => setBanner({ ...banner, badge: e.target.value })}
+            placeholder="e.g. 2026 Fresh Harvest"
+            className="w-full bg-[#FAF8F5] border border-[#063A23]/15 focus:border-[#C69214] rounded-xl px-3.5 py-2.5 text-xs text-[#063A23] outline-none shadow-2xs"
+          />
         </div>
 
         <div>
@@ -302,14 +277,14 @@ export default function AdBannerView({ triggerNotice }) {
 
         <div>
           <label className="block text-xs font-semibold text-[#063A23] mb-1">
-            Offer Description &amp; Details *
+            Banner Description &amp; Details *
           </label>
           <textarea
             rows={2}
             required
             value={banner.description || ""}
             onChange={(e) => setBanner({ ...banner, description: e.target.value })}
-            placeholder="Write details about the discount, festival celebration, and honey authenticity..."
+            placeholder="Write details about the harvest, seasonal floral source, and honey authenticity..."
             className="w-full bg-[#FAF8F5] border border-[#063A23]/15 focus:border-[#C69214] rounded-xl px-3.5 py-2.5 text-xs text-[#063A23] outline-none shadow-2xs leading-relaxed"
           />
         </div>

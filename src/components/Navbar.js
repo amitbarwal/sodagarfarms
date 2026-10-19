@@ -5,8 +5,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Sparkles, Menu, X, ArrowUpRight, Send, ShieldCheck } from "lucide-react";
+import { useStoreSettings } from "@/context/StoreSettingsContext";
 
 export default function Navbar() {
+  const { settings } = useStoreSettings();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
 
@@ -30,7 +32,7 @@ export default function Navbar() {
           <span className="hidden sm:inline text-[#FAF8F5]/90">NMR Certified Pure • Zero Sugar Syrups</span>
           <span className="hidden sm:inline text-[#C69214]/50">•</span>
           <span className="bg-[#C69214] text-white px-2.5 py-0.5 rounded text-[11px] font-bold tracking-wide">
-            FREE SHIPPING ON ORDERS ₹999+
+            FREE SHIPPING ON ORDERS ₹{settings.freeShippingMin || 999}+
           </span>
         </div>
       </div>

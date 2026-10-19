@@ -5,9 +5,11 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Shield, Lock, FileText, CheckCircle, Truck, AlertCircle } from "lucide-react";
 import gsap from "gsap";
+import { useStoreSettings } from "@/context/StoreSettingsContext";
 
 export default function PrivacyPolicyPage() {
   const headerRef = useRef(null);
+  const { settings } = useStoreSettings();
 
   useEffect(() => {
     if (headerRef.current) {
@@ -118,7 +120,7 @@ export default function PrivacyPolicyPage() {
                 </p>
                 <p className="text-xs bg-[#FAF3DE] p-4 rounded-xl border border-[#C69214]/30 text-[#063A23]">
                   <strong>100% Transit Protection:</strong> In the rare event that a glass jar arrives cracked or damaged during transit,
-                  simply send a photograph of the package to our WhatsApp support at +91 98765 00000 within 48 hours of delivery.
+                  simply send a photograph of the package to our WhatsApp support at {settings.phone || "+91 98765 43210"} within 48 hours of delivery.
                   We will immediately dispatch a fresh replacement jar at zero extra charge.
                 </p>
               </div>
@@ -146,9 +148,9 @@ export default function PrivacyPolicyPage() {
                 <p className="text-xs">
                   For questions regarding data privacy, account deletion, or regulatory FSSAI batch documents, write to us at:
                   <br />
-                  <span className="font-semibold text-[#063A23]">Email: privacy@sodagarfarms.com</span>
+                  <span className="font-semibold text-[#063A23]">Email: {settings.email || "orders@sodagarfarms.com"}</span>
                   <br />
-                  <span className="text-[#4E6558]">Sodagar Farms Apiaries, Shivalik Foothills, India</span>
+                  <span className="text-[#4E6558]">{settings.address || "Sodagar Farms Apiaries, Shivalik Foothills, India"}</span>
                 </p>
               </div>
 

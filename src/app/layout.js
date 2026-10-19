@@ -1,5 +1,6 @@
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
+import { StoreSettingsProvider } from "@/context/StoreSettingsContext";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://sodagarfarms.com";
 
@@ -95,7 +96,9 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body className="antialiased bg-[#FAF8F5] text-[#063A23] min-h-screen flex flex-col font-sans selection:bg-[#C69214]/25 selection:text-[#063A23]">
-        <CartProvider>{children}</CartProvider>
+        <StoreSettingsProvider>
+          <CartProvider>{children}</CartProvider>
+        </StoreSettingsProvider>
       </body>
     </html>
   );

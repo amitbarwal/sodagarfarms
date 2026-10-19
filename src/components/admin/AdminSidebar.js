@@ -68,13 +68,6 @@ export default function AdminSidebar({
           badge: productsCount > 0 ? `${productsCount}` : null,
           badgeColor: "bg-[#063A23]/10 text-[#063A23]",
         },
-        {
-          id: "coupons",
-          label: "Discounts & Offers",
-          icon: Tag,
-          badge: null,
-          badgeColor: "",
-        },
       ],
     },
     {
@@ -84,15 +77,8 @@ export default function AdminSidebar({
           id: "adbanner",
           label: "AD Banner",
           icon: Megaphone,
-          badge: "Hero Offer",
+          badge: "Hero Banner",
           badgeColor: "bg-[#C69214]/15 text-[#8B6407]",
-        },
-        {
-          id: "blog",
-          label: "Blog",
-          icon: BookOpen,
-          badge: null,
-          badgeColor: "",
         },
         {
           id: "faq",

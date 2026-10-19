@@ -5,9 +5,11 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Mail, Phone, MapPin, MessageSquare, Send, CheckCircle2, Clock, Sparkles } from "lucide-react";
 import gsap from "gsap";
+import { useStoreSettings } from "@/context/StoreSettingsContext";
 
 export default function ContactPage() {
   const headerRef = useRef(null);
+  const { settings, cleanPhone } = useStoreSettings();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -97,7 +99,7 @@ export default function ContactPage() {
                 <span>We Love Hearing From You</span>
               </div>
               <h1 className="text-3xl sm:text-5xl lg:text-6xl font-serif font-bold text-[#063A23] tracking-tight">
-                Connect with Sodagar Farms
+                Connect with {settings.farmName || "Sodagar Farms"}
               </h1>
               <p className="text-[#4E6558] text-xs sm:text-base leading-relaxed px-2">
                 Have questions about our nomadic beekeeping, need help with an order, or interested in bulk artisanal gifting?
@@ -130,8 +132,14 @@ export default function ContactPage() {
                     </div>
                     <div>
                       <h4 className="text-sm font-semibold text-[#063A23]">Email Inquiries</h4>
-                      <p className="text-xs text-[#4E6558] mt-0.5">mail@sodagarfarms.com</p>
-                      <p className="text-xs text-[#4E6558]">mail@sodagarfarms.com</p>
+                      <p className="text-xs text-[#4E6558] mt-0.5">
+                        <a
+                          href={`mailto:${settings.email || "orders@sodagarfarms.com"}`}
+                          className="hover:text-[#C69214] transition-colors"
+                        >
+                          {settings.email || "orders@sodagarfarms.com"}
+                        </a>
+                      </p>
                     </div>
                   </div>
 
@@ -141,7 +149,14 @@ export default function ContactPage() {
                     </div>
                     <div>
                       <h4 className="text-sm font-semibold text-[#063A23]">Customer Care &amp; WhatsApp</h4>
-                      <p className="text-xs text-[#4E6558] mt-0.5">+91 98765 00000</p>
+                      <p className="text-xs text-[#4E6558] mt-0.5 font-mono">
+                        <a
+                          href={`tel:${settings.phone || "+919876543210"}`}
+                          className="hover:text-[#146338] transition-colors"
+                        >
+                          {settings.phone || "+91 98765 43210"}
+                        </a>
+                      </p>
                       <p className="text-[11px] text-[#8B6407] mt-1 font-medium">WhatsApp direct ordering available</p>
                     </div>
                   </div>
@@ -152,8 +167,8 @@ export default function ContactPage() {
                     </div>
                     <div>
                       <h4 className="text-sm font-semibold text-[#063A23]">Apiary Headquarters</h4>
-                      <p className="text-xs text-[#4E6558] mt-0.5">
-                        Sodagar Farms, Tohana, Haryana, India
+                      <p className="text-xs text-[#4E6558] mt-0.5 leading-relaxed">
+                        {settings.address || "Sodagar Farms, Tohana, Haryana, India"}
                       </p>
                     </div>
                   </div>
@@ -164,7 +179,7 @@ export default function ContactPage() {
                     </div>
                     <div>
                       <h4 className="text-sm font-semibold text-[#063A23]">Hours of Operation</h4>
-                      <p className="text-xs text-[#4E6558] mt-0.5">Mon – Sat: 9:00 AM – 5:00 PM IST</p>
+                      <p className="text-xs text-[#4E6558] mt-0.5">{settings.operatingHours || "Mon – Sat: 9:00 AM – 5:00 PM IST"}</p>
                       <p className="text-[11px] text-[#4E6558]">Closed on Sundays &amp; National Holidays</p>
                     </div>
                   </div>
@@ -172,7 +187,9 @@ export default function ContactPage() {
 
                 {/* Direct WhatsApp Action */}
                 <a
-                  href="https://wa.me/919876500000?text=Hi%20Sodagar%20Farms,%20I%20would%20like%20to%20inquire%20about%20pure%20raw%20honey!"
+                  href={`https://wa.me/91${cleanPhone || "9876543210"}?text=${encodeURIComponent(
+                    `Hi ${settings.farmName || "Sodagar Farms"}, I would like to inquire about pure raw honey!`
+                  )}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full py-3.5 rounded-2xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs uppercase font-bold tracking-wider flex items-center justify-center gap-2 transition-all shadow-md"

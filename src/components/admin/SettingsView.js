@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Settings,
   Database,
@@ -13,22 +13,73 @@ import {
   MapPin,
   ShieldCheck,
   Bell,
+  Clock,
+  IndianRupee,
 } from "lucide-react";
+import { useStoreSettings } from "@/context/StoreSettingsContext";
 
 export default function SettingsView({ onReseedProducts, triggerNotice }) {
-  const [farmName, setFarmName] = useState("Sodagar Farms");
-  const [tagline, setTagline] = useState("100% Pure, Natural & Organic Artisanal Bee Honey");
-  const [phone, setPhone] = useState("+91 98765 43210");
-  const [email, setEmail] = useState("orders@sodagarfarms.com");
-  const [address, setAddress] = useState(
-    "Shivalik Forest Foothills Apiary Reserve, Post Box #4, Punjab / H.P. Border"
+  const { settings: globalSettings, refreshSettings } = useStoreSettings();
+
+  const [farmName, setFarmName] = useState(globalSettings.farmName || "Sodagar Farms");
+  const [tagline, setTagline] = useState(
+    globalSettings.tagline || "100% Pure, Natural & Organic Artisanal Bee Honey"
   );
-  const [enableWhatsAppAlerts, setEnableWhatsAppAlerts] = useState(true);
-  const [enableFreeShippingNudge, setEnableFreeShippingNudge] = useState(true);
-  const [freeShippingMin, setFreeShippingMin] = useState(999);
+  const [phone, setPhone] = useState(globalSettings.phone || "+91 98765 43210");
+  const [email, setEmail] = useState(globalSettings.email || "orders@sodagarfarms.com");
+  const [address, setAddress] = useState(
+    globalSettings.address ||
+      "Shivalik Forest Foothills Apiary Reserve, Post Box #4, Punjab / H.P. Border"
+  );
+  const [operatingHours, setOperatingHours] = useState(
+    globalSettings.operatingHours || "Mon – Sat: 9:00 AM – 5:00 PM IST"
+  );
+  const [enableWhatsAppAlerts, setEnableWhatsAppAlerts] = useState(
+    globalSettings.enableWhatsAppAlerts ?? true
+  );
+  const [enableFreeShippingNudge, setEnableFreeShippingNudge] = useState(
+    globalSettings.enableFreeShippingNudge ?? true
+  );
+  const [freeShippingMin, setFreeShippingMin] = useState(
+    globalSettings.freeShippingMin || 999
+  );
+
   const [saving, setSaving] = useState(false);
+  const [loadingSettings, setLoadingSettings] = useState(true);
   const [dbStatus, setDbStatus] = useState(null);
   const [checkingDb, setCheckingDb] = useState(false);
+
+  // Load existing settings from API on mount
+  useEffect(() => {
+    async function loadSettings() {
+      try {
+        const res = await fetch("/api/settings");
+        if (res.ok) {
+          const data = await res.json();
+          if (data.settings) {
+            const s = data.settings;
+            setFarmName(s.farmName || "Sodagar Farms");
+            setTagline(s.tagline || "100% Pure, Natural & Organic Artisanal Bee Honey");
+            setPhone(s.phone || "+91 98765 43210");
+            setEmail(s.email || "orders@sodagarfarms.com");
+            setAddress(
+              s.address ||
+                "Shivalik Forest Foothills Apiary Reserve, Post Box #4, Punjab / H.P. Border"
+            );
+            setOperatingHours(s.operatingHours || "Mon – Sat: 9:00 AM – 5:00 PM IST");
+            setEnableWhatsAppAlerts(s.enableWhatsAppAlerts ?? true);
+            setEnableFreeShippingNudge(s.enableFreeShippingNudge ?? true);
+            setFreeShippingMin(s.freeShippingMin || 999);
+          }
+        }
+      } catch (err) {
+        console.warn("Could not fetch settings:", err);
+      } finally {
+        setLoadingSettings(false);
+      }
+    }
+    loadSettings();
+  }, []);
 
   const checkDb = async () => {
     setCheckingDb(true);
@@ -43,17 +94,48 @@ export default function SettingsView({ onReseedProducts, triggerNotice }) {
     }
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     checkDb();
   }, []);
 
-  const handleSaveSettings = (e) => {
+  const handleSaveSettings = async (e) => {
     e.preventDefault();
     setSaving(true);
-    setTimeout(() => {
+
+    const payload = {
+      farmName: farmName.trim(),
+      tagline: tagline.trim(),
+      phone: phone.trim(),
+      email: email.trim(),
+      address: address.trim(),
+      operatingHours: operatingHours.trim(),
+      enableWhatsAppAlerts,
+      enableFreeShippingNudge,
+      freeShippingMin: Number(freeShippingMin) || 999,
+    };
+
+    try {
+      const res = await fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+      if (res.ok && data.success) {
+        await refreshSettings();
+        triggerNotice(
+          "Store & Apiary settings updated and published live across all website pages!"
+        );
+      } else {
+        alert(data.error || "Failed to save store settings.");
+      }
+    } catch (err) {
+      console.error("Save settings error:", err);
+      triggerNotice("Error saving store settings. Please try again.");
+    } finally {
       setSaving(false);
-      triggerNotice("Farm settings saved successfully!");
-    }, 600);
+    }
   };
 
   return (
@@ -65,11 +147,11 @@ export default function SettingsView({ onReseedProducts, triggerNotice }) {
             Store &amp; Apiary Workspace Settings
           </h2>
           <span className="text-xs bg-[#146338]/10 text-[#146338] font-bold px-2.5 py-0.5 rounded-full border border-[#146338]/20">
-            System Config
+            Live Synchronization
           </span>
         </div>
         <p className="text-xs text-[#4E6558] mt-0.5">
-          Manage farm contact channels, WhatsApp ordering thresholds, and database synchronization
+          Updates here automatically apply to the Contact Us page, website Footer, order channels, and customer touchpoints.
         </p>
       </div>
 
@@ -83,60 +165,104 @@ export default function SettingsView({ onReseedProducts, triggerNotice }) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div>
-              <label className="block text-[#063A23] font-semibold mb-1">Apiary Brand Name</label>
+              <label className="block text-[#063A23] font-semibold mb-1">
+                Apiary Brand Name
+              </label>
               <input
                 type="text"
+                required
                 value={farmName}
                 onChange={(e) => setFarmName(e.target.value)}
-                className="w-full bg-[#FAF8F5] border border-[#063A23]/15 focus:border-[#C69214] rounded-xl px-3.5 py-2.5 outline-none"
+                placeholder="e.g. Sodagar Farms"
+                className="w-full bg-[#FAF8F5] border border-[#063A23]/15 focus:border-[#C69214] rounded-xl px-3.5 py-2.5 outline-none font-medium"
               />
             </div>
 
             <div>
-              <label className="block text-[#063A23] font-semibold mb-1">Brand Tagline</label>
+              <label className="block text-[#063A23] font-semibold mb-1">
+                Brand Tagline
+              </label>
               <input
                 type="text"
                 value={tagline}
                 onChange={(e) => setTagline(e.target.value)}
-                className="w-full bg-[#FAF8F5] border border-[#063A23]/15 focus:border-[#C69214] rounded-xl px-3.5 py-2.5 outline-none"
+                placeholder="e.g. 100% Pure, Natural & Organic Artisanal Bee Honey"
+                className="w-full bg-[#FAF8F5] border border-[#063A23]/15 focus:border-[#C69214] rounded-xl px-3.5 py-2.5 outline-none font-medium"
               />
             </div>
 
             <div>
-              <label className="block text-[#063A23] font-semibold mb-1">Customer Support Phone / WhatsApp</label>
+              <label className="block text-[#063A23] font-semibold mb-1">
+                Customer Support Phone / WhatsApp Number
+              </label>
               <div className="relative">
                 <Phone className="w-4 h-4 text-[#4E6558] absolute left-3 top-2.5" />
                 <input
                   type="text"
+                  required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full bg-[#FAF8F5] border border-[#063A23]/15 focus:border-[#C69214] rounded-xl pl-9 pr-3.5 py-2.5 outline-none"
+                  placeholder="e.g. +91 98765 43210"
+                  className="w-full bg-[#FAF8F5] border border-[#063A23]/15 focus:border-[#C69214] rounded-xl pl-9 pr-3.5 py-2.5 outline-none font-mono font-medium"
                 />
               </div>
+              <p className="text-[10px] text-[#4E6558] mt-1">
+                Appears on Contact Us page, Footer, and direct WhatsApp ordering links.
+              </p>
             </div>
 
             <div>
-              <label className="block text-[#063A23] font-semibold mb-1">Support Email</label>
+              <label className="block text-[#063A23] font-semibold mb-1">
+                Customer Support Email
+              </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-[#4E6558] absolute left-3 top-2.5" />
                 <input
                   type="email"
+                  required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-[#FAF8F5] border border-[#063A23]/15 focus:border-[#C69214] rounded-xl pl-9 pr-3.5 py-2.5 outline-none"
+                  placeholder="e.g. orders@sodagarfarms.com"
+                  className="w-full bg-[#FAF8F5] border border-[#063A23]/15 focus:border-[#C69214] rounded-xl pl-9 pr-3.5 py-2.5 outline-none font-medium"
                 />
               </div>
+              <p className="text-[10px] text-[#4E6558] mt-1">
+                Used in contact inquiries, footer support, and customer communication.
+              </p>
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-[#063A23] font-semibold mb-1">Nomad Apiary HQ Address</label>
+              <label className="block text-[#063A23] font-semibold mb-1">
+                Nomad Apiary HQ Address
+              </label>
               <div className="relative">
                 <MapPin className="w-4 h-4 text-[#4E6558] absolute left-3 top-2.5" />
                 <input
                   type="text"
+                  required
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  className="w-full bg-[#FAF8F5] border border-[#063A23]/15 focus:border-[#C69214] rounded-xl pl-9 pr-3.5 py-2.5 outline-none"
+                  placeholder="e.g. Sodagar Farms, Tohana, Haryana, India"
+                  className="w-full bg-[#FAF8F5] border border-[#063A23]/15 focus:border-[#C69214] rounded-xl pl-9 pr-3.5 py-2.5 outline-none font-medium"
+                />
+              </div>
+              <p className="text-[10px] text-[#4E6558] mt-1">
+                Displayed in the Footer, Contact Us address card, and terms pages.
+              </p>
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-[#063A23] font-semibold mb-1">
+                Hours of Operation
+              </label>
+              <div className="relative">
+                <Clock className="w-4 h-4 text-[#4E6558] absolute left-3 top-2.5" />
+                <input
+                  type="text"
+                  value={operatingHours}
+                  onChange={(e) => setOperatingHours(e.target.value)}
+                  placeholder="e.g. Mon – Sat: 9:00 AM – 5:00 PM IST"
+                  className="w-full bg-[#FAF8F5] border border-[#063A23]/15 focus:border-[#C69214] rounded-xl pl-9 pr-3.5 py-2.5 outline-none font-medium"
                 />
               </div>
             </div>
@@ -150,10 +276,12 @@ export default function SettingsView({ onReseedProducts, triggerNotice }) {
             <span>Ordering &amp; Fulfillment Experience</span>
           </h3>
 
-          <div className="space-y-3 text-xs">
-            <label className="flex items-center justify-between p-3.5 rounded-xl bg-[#FAF8F5] border border-[#063A23]/10 cursor-pointer">
+          <div className="space-y-3.5 text-xs">
+            <label className="flex items-center justify-between p-3.5 rounded-xl bg-[#FAF8F5] border border-[#063A23]/10 cursor-pointer hover:border-[#063A23]/30 transition-colors">
               <div>
-                <span className="font-semibold text-[#063A23] block">Direct WhatsApp Order Routing</span>
+                <span className="font-semibold text-[#063A23] block">
+                  Direct WhatsApp Order Routing
+                </span>
                 <span className="text-[11px] text-[#4E6558]">
                   Enables customers to instantly trigger an inquiry with pre-filled honey jar and size details
                 </span>
@@ -166,11 +294,13 @@ export default function SettingsView({ onReseedProducts, triggerNotice }) {
               />
             </label>
 
-            <label className="flex items-center justify-between p-3.5 rounded-xl bg-[#FAF8F5] border border-[#063A23]/10 cursor-pointer">
+            <label className="flex items-center justify-between p-3.5 rounded-xl bg-[#FAF8F5] border border-[#063A23]/10 cursor-pointer hover:border-[#063A23]/30 transition-colors">
               <div>
-                <span className="font-semibold text-[#063A23] block">Free Shipping Threshold Progress Bar</span>
+                <span className="font-semibold text-[#063A23] block">
+                  Free Shipping Threshold Progress Bar
+                </span>
                 <span className="text-[11px] text-[#4E6558]">
-                  Displays progress bar in cart toward free shipping (e.g. ₹{freeShippingMin})
+                  Displays progress bar in cart toward free shipping threshold
                 </span>
               </div>
               <input
@@ -180,6 +310,28 @@ export default function SettingsView({ onReseedProducts, triggerNotice }) {
                 className="w-4 h-4 accent-[#063A23] cursor-pointer"
               />
             </label>
+
+            <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#063A23]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span className="font-semibold text-[#063A23] block">
+                  Free Shipping Minimum Cart Value (₹)
+                </span>
+                <span className="text-[11px] text-[#4E6558]">
+                  Orders at or above this amount automatically qualify for zero delivery fee
+                </span>
+              </div>
+              <div className="relative w-36">
+                <span className="absolute left-3 top-2 text-[#063A23] font-bold">₹</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="50"
+                  value={freeShippingMin}
+                  onChange={(e) => setFreeShippingMin(e.target.value)}
+                  className="w-full bg-white border border-[#063A23]/20 focus:border-[#C69214] rounded-xl pl-7 pr-3 py-1.5 text-xs text-[#063A23] font-bold outline-none"
+                />
+              </div>
+            </div>
           </div>
         </div>
 
@@ -202,7 +354,6 @@ export default function SettingsView({ onReseedProducts, triggerNotice }) {
             </button>
           </div>
 
-          {/* Database Live Status Indicator */}
           <div className="p-4 rounded-xl bg-[#FAF8F5] border border-[#063A23]/10 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -234,15 +385,21 @@ export default function SettingsView({ onReseedProducts, triggerNotice }) {
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 border-t border-[#063A23]/10 text-xs">
                 <div className="bg-white p-2.5 rounded-lg border border-[#063A23]/10">
                   <span className="text-[10px] text-[#4E6558] block">Database Host</span>
-                  <span className="font-semibold text-[#063A23] truncate block text-[11px]">{dbStatus.host || "Atlas Cluster"}</span>
+                  <span className="font-semibold text-[#063A23] truncate block text-[11px]">
+                    {dbStatus.host || "Atlas Cluster"}
+                  </span>
                 </div>
                 <div className="bg-white p-2.5 rounded-lg border border-[#063A23]/10">
                   <span className="text-[10px] text-[#4E6558] block">Catalog Products</span>
-                  <span className="font-bold text-[#146338] text-[12px]">{dbStatus.collections?.products ?? 0} in DB</span>
+                  <span className="font-bold text-[#146338] text-[12px]">
+                    {dbStatus.collections?.products ?? 0} in DB
+                  </span>
                 </div>
                 <div className="bg-white p-2.5 rounded-lg border border-[#063A23]/10 col-span-2 sm:col-span-1">
                   <span className="text-[10px] text-[#4E6558] block">Order Leads Captured</span>
-                  <span className="font-bold text-[#C69214] text-[12px]">{dbStatus.collections?.orderleads ?? 0} in DB</span>
+                  <span className="font-bold text-[#C69214] text-[12px]">
+                    {dbStatus.collections?.orderleads ?? 0} in DB
+                  </span>
                 </div>
               </div>
             ) : (
@@ -272,14 +429,14 @@ export default function SettingsView({ onReseedProducts, triggerNotice }) {
           <button
             type="submit"
             disabled={saving}
-            className="btn-gold px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-md cursor-pointer"
+            className="btn-gold px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-md cursor-pointer transition-all active:scale-95"
           >
             {saving ? (
               <RefreshCw className="w-4 h-4 animate-spin" />
             ) : (
               <Save className="w-4 h-4" />
             )}
-            <span>{saving ? "Saving..." : "Save Settings"}</span>
+            <span>{saving ? "Publishing Live..." : "Save & Publish Changes"}</span>
           </button>
         </div>
       </form>

@@ -25,9 +25,7 @@ import DashboardView from "@/components/admin/DashboardView";
 import LeadsView from "@/components/admin/LeadsView";
 import EnquiriesView from "@/components/admin/EnquiriesView";
 import ProductsView from "@/components/admin/ProductsView";
-import CouponsView from "@/components/admin/CouponsView";
 import AdBannerView from "@/components/admin/AdBannerView";
-import BlogView from "@/components/admin/BlogView";
 import FaqView from "@/components/admin/FaqView";
 import SettingsView from "@/components/admin/SettingsView";
 
@@ -134,18 +132,22 @@ export default function AdminPage() {
   };
 
   // Update lead status
-  const handleUpdateStatus = async (leadId, newStatus) => {
+  const handleUpdateStatus = async (leadId, newStatus, extraData = {}) => {
     try {
       const res = await fetch("/api/leads", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: leadId, status: newStatus }),
+        body: JSON.stringify({ id: leadId, status: newStatus, ...extraData }),
       });
       if (res.ok) {
         setLeads((prev) =>
-          prev.map((l) => (l._id === leadId ? { ...l, status: newStatus } : l))
+          prev.map((l) => (l._id === leadId ? { ...l, status: newStatus, ...extraData } : l))
         );
-        triggerNotice(`Order status set to "${newStatus}"`);
+        triggerNotice(
+          newStatus === "Closed"
+            ? "Enquiry closed with recorded reason."
+            : `Status set to "${newStatus}"`
+        );
       }
     } catch (err) {
       console.error("Status update error:", err);
@@ -234,7 +236,7 @@ export default function AdminPage() {
           if (data.product) {
             setProducts((prev) => [data.product, ...prev]);
           }
-          triggerNotice(`New honey "${productData.name}" added to catalog!`);
+          triggerNotice(`New product "${productData.name}" added to catalog!`);
         }
         setShowProductModal(false);
         setEditingProduct(null);
@@ -358,9 +360,7 @@ export default function AdminPage() {
     leads: "Customer Order Requests",
     enquiries: "Website Customer Enquiries",
     products: "Honey Product Catalog",
-    coupons: "Discounts & Offers",
-    adbanner: "Storefront Promotional & Festival Ad Banner",
-    blog: "Honey Journal & Blog Stories",
+    adbanner: "Storefront Promotional & Harvest Ad Banner",
     faq: "Frequently Asked Questions (FAQ)",
     settings: "Store & Apiary Settings",
   };
@@ -424,14 +424,6 @@ export default function AdminPage() {
                 <span className="font-bold text-[#063A23]">{currentUser?.username || "admin"}</span>
                 <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse ml-0.5" />
               </div>
-
-              <button
-                onClick={() => setShowLeadModal(true)}
-                className="hidden sm:inline-flex items-center gap-1.5 btn-gold px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider shadow-xs cursor-pointer active:scale-95 transition-all"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Record Lead</span>
-              </button>
 
               <button
                 onClick={() => {
@@ -506,6 +498,7 @@ export default function AdminPage() {
               onUpdateStatus={handleUpdateStatus}
               onDeleteLead={handleDeleteLead}
               onExportCsv={handleExportCsv}
+              onCreateLead={handleCreateLead}
             />
           )}
 
@@ -527,14 +520,8 @@ export default function AdminPage() {
             />
           )}
 
-          {activeTab === "coupons" && <CouponsView />}
-
           {activeTab === "adbanner" && (
             <AdBannerView triggerNotice={triggerNotice} />
-          )}
-
-          {activeTab === "blog" && (
-            <BlogView triggerNotice={triggerNotice} />
           )}
 
           {activeTab === "faq" && (

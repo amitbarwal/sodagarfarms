@@ -56,3 +56,12 @@ export function resetMemoryProducts() {
   globalProducts = [...seedProducts];
   return globalProducts;
 }
+
+export function getProductBySlugOrId(slugOrId) {
+  if (!slugOrId) return null;
+  return (
+    globalProducts.find(
+      (p) => p.slug === slugOrId || p._id === slugOrId || p.id === slugOrId
+    ) || null
+  );
+}

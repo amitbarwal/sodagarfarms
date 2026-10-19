@@ -140,7 +140,7 @@ export async function PATCH(req) {
 
   try {
     const body = await req.json();
-    const { id, status, notes } = body;
+    const { id, status, notes, closeReason } = body;
 
     if (!id) {
       return NextResponse.json({ success: false, error: "Lead ID is required" }, { status: 400 });
@@ -149,6 +149,7 @@ export async function PATCH(req) {
     const updates = {};
     if (status) updates.status = status;
     if (typeof notes === "string") updates.notes = notes;
+    if (typeof closeReason === "string") updates.closeReason = closeReason;
 
     const conn = await connectToDatabase();
     if (conn) {

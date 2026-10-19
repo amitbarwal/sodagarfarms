@@ -34,9 +34,13 @@ const ProductSchema = new mongoose.Schema(
       unique: true,
       index: true,
     },
+    shortDescription: {
+      type: String,
+      default: "",
+    },
     subtitle: {
       type: String,
-      required: true,
+      default: "",
     },
     description: {
       type: String,
@@ -44,15 +48,15 @@ const ProductSchema = new mongoose.Schema(
     },
     category: {
       type: String,
-      default: "Mono-Floral",
+      default: "Honey",
     },
     floralSource: {
       type: String,
-      required: true, // e.g. "Wild Forest Flora", "White Acacia", "Mustard Bloom"
+      default: "",
     },
     harvestRegion: {
       type: String,
-      required: true, // e.g. "Himalayan Shivalik Foothills", "Kashmir Highlands"
+      default: "",
     },
     harvestSeason: {
       type: String,
@@ -137,5 +141,9 @@ const ProductSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
+
+if (mongoose.models && mongoose.models.Product) {
+  delete mongoose.models.Product;
+}
 
 export default mongoose.models.Product || mongoose.model("Product", ProductSchema);

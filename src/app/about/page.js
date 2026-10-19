@@ -49,8 +49,7 @@ export default function AboutPage() {
                 Rooted in Reverence for the Honeybee
               </h1>
               <p className="text-[#4E6558] text-xs sm:text-base leading-relaxed px-2">
-                We believe honey is a gift of living botanical chemistry, not an industrial factory commodity.
-                Discover how Sodagar Farms champions traditional nomadic beekeeping and pure artisanal extraction.
+                A Haryana-based farm initiative dedicated to producing pure, natural honey and carefully sourced farm products through ethical and traditional practices.
               </p>
             </div>
           </div>
@@ -71,8 +70,8 @@ export default function AboutPage() {
                     className="object-cover"
                   />
                   <div className="absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur-md p-4 rounded-2xl border border-[#C69214]/30 shadow-md">
-                    <p className="font-serif font-bold text-sm text-[#063A23]">Nomad Apiaries on the Move</p>
-                    <p className="text-[11px] text-[#4E6558]">Following the natural bloom of wild forest flora across northern river valleys</p>
+                    <p className="font-serif font-bold text-sm text-[#063A23]">Apiaries in Haryana &amp; Regional Floral Belts</p>
+                    <p className="text-[11px] text-[#4E6558]">Ethical beekeeping across Mustard, Sheesham, Safeda, and Barseen floral blooms</p>
                   </div>
                 </div>
 
@@ -105,21 +104,16 @@ export default function AboutPage() {
                   Restoring Pure, Living Honey to the Indian Table
                 </h2>
                 
-                <div className="space-y-4 text-sm text-[#4E6558] leading-relaxed">
+                <div className="space-y-4 text-sm sm:text-base text-[#4E6558] leading-relaxed">
                   <p>
-                    For millennia, raw bee honey was revered in ancient Ayurveda as <em>Madhu</em> — a living, nectarous
-                    substance infused with curative bio-enzymes, floral bioflavonoids, and sacred bee pollen.
+                    <strong className="text-[#063A23] font-semibold">Sodagar Farms</strong> is a Haryana-based farm initiative dedicated to producing pure, natural honey and carefully sourced farm products through ethical and traditional practices. Our work is guided by a simple principle &mdash; purity, honesty, and respect for nature should always come first.
                   </p>
                   <p>
-                    Over the last two decades, industrialization turned honey into an inverted sugar syrup business.
-                    Commercial jars on supermarket shelves are heated past 70°C to destroy crystals, micro-filtered to
-                    remove all identifying pollen, and mixed with inexpensive syrups to maximize corporate profit.
+                    Located in the heart of Haryana, we follow responsible beekeeping methods that protect bees, preserve natural floral sources, and maintain the original taste, aroma, and nutritional value of honey. Each variety we offer, including Sheesham, Safeda, Mustard, Multiflora, and Barseen honey, reflects the region it comes from and the care taken during harvesting.
                   </p>
                   <p>
-                    At <strong className="text-[#063A23]">Sodagar Farms</strong>, we chose a fundamentally different path.
-                    We practice <strong>ethical nomadic apiculture</strong>. When wild Kashmiri acacia blossoms open,
-                    our wooden hives are nestled in the hills. When Shivalik mustard and forest blossoms ignite, our colonies
-                    feast naturally on pristine nectar.
+                    For millennia, raw bee honey was revered in ancient Ayurveda as <em>Madhu</em> &mdash; a living, nectarous
+                    substance infused with curative bio-enzymes, floral bioflavonoids, and sacred bee pollen. Commercial jars on supermarket shelves are often heated past 70&deg;C to destroy crystals, micro-filtered to remove all pollen, and mixed with syrups. At Sodagar Farms, we harvest gently by hand, extract cold, and ensure complete batch purity with its natural soul intact.
                   </p>
                 </div>
 

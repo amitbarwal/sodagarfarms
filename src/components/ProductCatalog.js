@@ -15,8 +15,10 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
+  Maximize2,
 } from "lucide-react";
 import OrderRequestModal from "@/components/OrderRequestModal";
+import ProductImagePopup from "@/components/ProductImagePopup";
 
 export default function ProductCatalog({
   limit = null,
@@ -38,6 +40,15 @@ export default function ProductCatalog({
   
   // Card-level Front/Back view toggle: { [productId]: "front" | "back" }
   const [cardImageViews, setCardImageViews] = useState({});
+
+  // Image Popup & Zoom (Opens on Click)
+  const [popupProduct, setPopupProduct] = useState(null);
+  const [popupView, setPopupView] = useState("front");
+
+  const handleImageClick = (product, view) => {
+    setPopupProduct(product);
+    setPopupView(view || "front");
+  };
 
   // Lead Order Request State
   const [requestProduct, setRequestProduct] = useState(null);
@@ -65,13 +76,10 @@ export default function ProductCatalog({
   const categories = React.useMemo(() => {
     const defaultOrder = [
       "All",
-      "Mono-Floral",
-      "Wild Harvest",
-      "Ghee & Dairy",
-      "Superfoods",
-      "Spices",
-      "Digestive Wellness",
-      "Reserve Infusions",
+      "Honey",
+      "Dry Fruits",
+      "Masala",
+      "Butter",
     ];
     const presentCats = new Set(products.map((p) => p.category).filter(Boolean));
     const ordered = defaultOrder.filter((cat) => cat === "All" || presentCats.has(cat));
@@ -202,8 +210,12 @@ export default function ProductCatalog({
                   key={prodId}
                   className="group bg-white rounded-2xl border border-[#063A23]/10 hover:border-[#C69214]/60 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden h-full"
                 >
-                  {/* Product Image Area - Aspect 4:5 with object-contain to fully show jars & pouches */}
-                  <div className="relative aspect-[4/5] w-full bg-gradient-to-b from-[#FAF8F5] via-[#F4EFE6] to-[#EAE4D7] overflow-hidden flex items-center justify-center p-3">
+                  {/* Product Image Area - Click to view image popup & zoom */}
+                  <div
+                    className="relative aspect-[4/5] w-full bg-gradient-to-b from-[#FAF8F5] via-[#F4EFE6] to-[#EAE4D7] overflow-hidden flex items-center justify-center p-3 cursor-zoom-in block group/img"
+                    onClick={() => handleImageClick(product, currentView)}
+                    title={`Click to view and zoom ${product.name} image`}
+                  >
                     <Image
                       src={displayImage}
                       alt={`${product.name} - ${currentView === "back" ? "Back Label" : "Front View"}`}
@@ -213,7 +225,7 @@ export default function ProductCatalog({
                     />
 
                     {/* Top Status Badge */}
-                    <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5">
+                    <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 pointer-events-none">
                       {product.isBestSeller ? (
                         <span className="btn-gold text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-xs uppercase tracking-wider">
                           ★ Bestseller
@@ -229,16 +241,27 @@ export default function ProductCatalog({
                       )}
                     </div>
 
-                    {/* Quick View Button */}
+                    {/* Zoom Inspection Button (Eye icon) */}
                     <button
                       type="button"
-                      onClick={() => handleOpenQuickView(product)}
-                      className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-[#063A23] shadow-md transition-all flex items-center justify-center cursor-pointer hover:scale-105 border border-[#063A23]/10"
-                      title="Quick View Details & Full Label"
-                      aria-label="Quick View"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleImageClick(product, currentView);
+                      }}
+                      className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-[#063A23] shadow-md transition-all flex items-center justify-center cursor-pointer hover:scale-110 border border-[#063A23]/10"
+                      title="Click to Zoom & Inspect Label"
+                      aria-label="View and Zoom Image"
                     >
                       <Eye className="w-4 h-4 text-[#063A23]" />
                     </button>
+
+                    {/* Hover Prompt Badge */}
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-all duration-300 pointer-events-none flex items-center justify-center">
+                      <div className="opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 bg-[#063A23]/90 backdrop-blur-md text-[#E5B842] text-[10px] font-bold px-3 py-1.5 rounded-full shadow-lg border border-[#E5B842]/30 flex items-center gap-1.5">
+                        <Maximize2 className="w-3 h-3 text-[#E5B842]" />
+                        <span>Click to Zoom</span>
+                      </div>
+                    </div>
 
                     {/* Minimalist Front / Back Segmented Control */}
                     <div className="absolute bottom-2.5 right-2.5 z-10 flex items-center gap-0.5 bg-black/65 backdrop-blur-md p-0.5 rounded-lg border border-white/15 shadow-md">
@@ -288,13 +311,18 @@ export default function ProductCatalog({
                         </div>
                       </div>
 
-                      {/* Product Title - Uniform 1 Line */}
-                      <h3
-                        className="text-[15px] sm:text-base font-serif font-bold text-[#063A23] group-hover:text-[#8B6407] transition-colors truncate block title-font pt-0.5"
-                        title={product.name}
+                      {/* Product Title - SEO Link to Dedicated Product Page */}
+                      <Link
+                        href={`/products/${product.slug}`}
+                        className="group/title block pt-0.5"
+                        title={`View ${product.name} Details & Purity Specs`}
                       >
-                        {product.name}
-                      </h3>
+                        <h3
+                          className="text-[15px] sm:text-base font-serif font-bold text-[#063A23] group-hover/title:text-[#8B6407] transition-colors truncate block title-font hover:underline decoration-[#C69214]/50 decoration-2 underline-offset-4"
+                        >
+                          {product.name}
+                        </h3>
+                      </Link>
 
                       {/* Subtitle / Short Description - Uniform 2 Lines */}
                       <p className="text-[11px] text-[#4E6558] line-clamp-2 h-7.5 leading-snug">
@@ -325,11 +353,6 @@ export default function ProductCatalog({
                           })}
                         </div>
 
-                        {discountPercentage > 0 && (
-                          <span className="text-[10px] text-[#146338] font-bold bg-[#146338]/10 px-2 py-0.5 rounded-md border border-[#146338]/20 shrink-0">
-                            Save {discountPercentage}%
-                          </span>
-                        )}
                       </div>
                     </div>
 
@@ -570,46 +593,71 @@ export default function ProductCatalog({
               </div>
             </div>
 
-            {/* Official Label Specs & Laboratory Dossier */}
+            {/* Official Label Specs & Quality Dossier */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div className="bg-[#FAF8F5] p-3.5 rounded-xl border border-[#063A23]/10 space-y-1.5">
                 <h4 className="font-bold text-[#063A23] uppercase tracking-wide flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4 text-[#146338]" />
-                  <span>Lab &amp; Purity Profile</span>
+                  <span>{activeModalProduct.category === "Honey" ? "Lab & Purity Profile" : "Quality & Authenticity"}</span>
                 </h4>
                 <div className="space-y-1 text-[11px] text-[#4E6558]">
-                  <div className="flex justify-between">
-                    <span>NMR Purity Score:</span>
-                    <span className="font-bold text-[#063A23]">{activeModalProduct.purityScore}% Pure</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Moisture Content:</span>
-                    <span className="font-bold text-[#063A23]">{activeModalProduct.moistureLevel}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Pollen Density:</span>
-                    <span className="font-bold text-[#063A23]">{activeModalProduct.pollenProfile}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Added Sugars / Syrups:</span>
-                    <span className="font-bold text-[#146338]">0.0% (Zero)</span>
-                  </div>
+                  {activeModalProduct.category === "Honey" ? (
+                    <>
+                      <div className="flex justify-between">
+                        <span>NMR Purity Score:</span>
+                        <span className="font-bold text-[#063A23]">{activeModalProduct.purityScore || 99.8}% Pure</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Moisture Content:</span>
+                        <span className="font-bold text-[#063A23]">{activeModalProduct.moistureLevel || "< 18%"}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Pollen Profile:</span>
+                        <span className="font-bold text-[#063A23]">{activeModalProduct.pollenProfile || "Raw Bee Pollen"}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Added Syrups:</span>
+                        <span className="font-bold text-[#146338]">0.0% (Zero)</span>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="flex justify-between">
+                        <span>Category:</span>
+                        <span className="font-bold text-[#063A23]">{activeModalProduct.category}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Method:</span>
+                        <span className="font-bold text-[#063A23]">Traditional Artisanal Batch</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Quality Standard:</span>
+                        <span className="font-bold text-[#146338]">100% Farm Pure</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Preservatives / Dyes:</span>
+                        <span className="font-bold text-[#146338]">0.0% (Zero)</span>
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
 
               <div className="bg-[#FAF8F5] p-3.5 rounded-xl border border-[#063A23]/10 space-y-1.5">
                 <h4 className="font-bold text-[#063A23] uppercase tracking-wide flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4 text-[#C69214]" />
-                  <span>Official Bottle Specifications</span>
+                  <span>Packaging Specifications</span>
                 </h4>
                 <div className="space-y-1 text-[11px] text-[#4E6558]">
                   <div className="flex justify-between">
                     <span>Ingredients:</span>
-                    <span className="font-bold text-[#063A23]">{activeModalProduct.ingredients || "100% Pure Raw Honey"}</span>
+                    <span className="font-bold text-[#063A23] truncate max-w-[170px]" title={activeModalProduct.ingredients || "100% Pure & Natural"}>
+                      {activeModalProduct.ingredients || "100% Pure & Natural"}
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span>Net Quantity:</span>
-                    <span className="font-bold text-[#063A23]">{activeModalProduct.netWeight || "500 GM / 900 GM"}</span>
+                    <span className="font-bold text-[#063A23]">{activeModalProduct.netWeight || activeModalProduct.variants?.[0]?.weight || "500 GM"}</span>
                   </div>
                   <div className="flex justify-between">
                     <span>FSSAI License:</span>
@@ -669,9 +717,28 @@ export default function ProductCatalog({
               <Send className="w-3.5 h-3.5" />
               <span>Request This Honey ({activeModalProduct.name})</span>
             </button>
+
+            <div className="text-center pt-1">
+              <Link
+                href={`/products/${activeModalProduct.slug}`}
+                onClick={() => setActiveModalProduct(null)}
+                className="text-xs font-bold text-[#8B6407] hover:text-[#063A23] hover:underline inline-flex items-center gap-1.5 transition-colors"
+              >
+                <span>View Full Dedicated Product Page &amp; Nutritional Lab Details</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
           </div>
         </div>
       )}
+
+      {/* Product Image Popup & Zoom (Opens on Click) */}
+      <ProductImagePopup
+        isOpen={!!popupProduct}
+        product={popupProduct}
+        initialView={popupView}
+        onClose={() => setPopupProduct(null)}
+      />
 
       {/* Direct Lead Order Request Modal */}
       <OrderRequestModal

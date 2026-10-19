@@ -4,8 +4,10 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { X, Trash2, Plus, Minus, ShoppingBag, ShieldCheck, ArrowRight, Truck } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { useStoreSettings } from "@/context/StoreSettingsContext";
 
 export default function CartDrawer() {
+  const { settings, cleanPhone } = useStoreSettings();
   const {
     cart,
     isCartOpen,
@@ -26,7 +28,7 @@ export default function CartDrawer() {
 
   if (!isCartOpen) return null;
 
-  const freeShippingThreshold = 999;
+  const freeShippingThreshold = Number(settings.freeShippingMin) || 999;
   const progressToFreeShipping = Math.min((cartTotal / freeShippingThreshold) * 100, 100);
   const amountRemainingForFreeShipping = Math.max(0, freeShippingThreshold - cartTotal);
 
@@ -104,25 +106,27 @@ export default function CartDrawer() {
           </div>
 
           {/* Free Shipping Progress Indicator */}
-          <div className="px-6 py-3.5 bg-[#FAF3DE]/70 border-b border-[#C69214]/20 text-xs">
-            <div className="flex items-center justify-between mb-1.5 font-medium">
-              <span className="flex items-center gap-1.5 text-[#063A23]">
-                <Truck className="w-4 h-4 text-[#8B6407]" />
-                {amountRemainingForFreeShipping === 0 ? (
-                  <span className="text-[#146338] font-bold">🎉 You have unlocked FREE Delivery!</span>
-                ) : (
-                  <span>Add ₹{amountRemainingForFreeShipping} more for FREE shipping</span>
-                )}
-              </span>
-              <span className="text-[#8B6407] font-bold">{Math.round(progressToFreeShipping)}%</span>
+          {settings.enableFreeShippingNudge !== false && (
+            <div className="px-6 py-3.5 bg-[#FAF3DE]/70 border-b border-[#C69214]/20 text-xs">
+              <div className="flex items-center justify-between mb-1.5 font-medium">
+                <span className="flex items-center gap-1.5 text-[#063A23]">
+                  <Truck className="w-4 h-4 text-[#8B6407]" />
+                  {amountRemainingForFreeShipping === 0 ? (
+                    <span className="text-[#146338] font-bold">🎉 You have unlocked FREE Delivery!</span>
+                  ) : (
+                    <span>Add ₹{amountRemainingForFreeShipping} more for FREE shipping</span>
+                  )}
+                </span>
+                <span className="text-[#8B6407] font-bold">{Math.round(progressToFreeShipping)}%</span>
+              </div>
+              <div className="w-full h-1.5 bg-black/10 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-[#C69214] transition-all duration-300"
+                  style={{ width: `${progressToFreeShipping}%` }}
+                />
+              </div>
             </div>
-            <div className="w-full h-1.5 bg-black/10 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-[#C69214] transition-all duration-300"
-                style={{ width: `${progressToFreeShipping}%` }}
-              />
-            </div>
-          </div>
+          )}
 
           {/* Cart Item List */}
           <div className="flex-1 overflow-y-auto p-6 space-y-4">
@@ -265,7 +269,7 @@ export default function CartDrawer() {
                   Order Placed Successfully!
                 </h4>
                 <p className="text-xs text-[#4E6558] max-w-xs mx-auto leading-relaxed">
-                  Thank you for supporting ethical nomadic beekeeping at Sodagar Farms! Your order will be hand-packaged from batch #SF-2026.
+                  Thank you for supporting ethical nomadic beekeeping at {settings.farmName || "Sodagar Farms"}! Your order will be hand-packaged from batch #SF-2026.
                 </p>
                 <div className="inline-block bg-white px-4 py-2 rounded-xl border border-[#063A23]/10 text-xs font-mono text-[#8B6407] font-bold shadow-xs">
                   Order ID: {orderId || "SF-849201"}

@@ -53,6 +53,17 @@ export default async function sitemap() {
     console.error("Error generating product routes in sitemap:", err);
   }
 
+  // Fallback to seedProducts if database had no entries or was offline
+  if (productRoutes.length === 0) {
+    const { seedProducts } = await import("@/data/seedProducts");
+    productRoutes = seedProducts.map((product) => ({
+      url: `${siteUrl}/products/${product.slug}`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.8,
+    }));
+  }
+
   return [...staticPages, ...productRoutes];
 }
 

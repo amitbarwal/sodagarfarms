@@ -66,20 +66,18 @@ export async function GET(request) {
         (p) => p.slug === "sodagar-raw-wildflower-honey" || p.slug === "artisanal-raw-acacia-blossom-honey"
       );
 
-      // Auto-seed if collection is empty or contains old demo data
-      if ((products.length === 0 || hasLegacyDemo) && (!category || category === "All")) {
-        await Product.deleteMany({
-          slug: {
-            $in: [
-              "sodagar-raw-wildflower-honey",
-              "artisanal-raw-acacia-blossom-honey",
-              "100-percent-virgin-raw-honeycomb-slice",
-              "golden-mustard-blossom-creamed-honey",
-            ],
-          },
-        });
-        const cleanSeed = seedProducts.map(({ id, ...rest }) => rest);
-        await Product.insertMany(cleanSeed);
+      // Auto-migrate legacy categories to the 4 official categories: Honey, Dry Fruits, Masala, Butter
+      const hasLegacyCategories = products.some((p) =>
+        ["Mono-Floral", "Wild Harvest", "Ghee & Dairy", "Spices", "Reserve Infusions", "Digestive Wellness", "Superfoods"].includes(p.category)
+      );
+
+      if (hasLegacyCategories) {
+        await Product.updateMany({ category: { $in: ["Mono-Floral", "Wild Harvest", "Raw Honeycomb"] } }, { $set: { category: "Honey" } });
+        await Product.updateMany({ category: "Ghee & Dairy" }, { $set: { category: "Butter" } });
+        await Product.updateMany({ category: { $in: ["Spices", "Digestive Wellness"] } }, { $set: { category: "Masala" } });
+        await Product.updateMany({ category: { $in: ["Reserve Infusions", "Superfoods"] }, slug: { $ne: "raw-bee-pollen" } }, { $set: { category: "Dry Fruits" } });
+        await Product.updateMany({ slug: "raw-bee-pollen" }, { $set: { category: "Honey" } });
+        
         products = await Product.find(query).sort({ isBestSeller: -1, createdAt: -1 });
       }
 

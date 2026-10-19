@@ -80,14 +80,6 @@ export default function LeadsView({
             <Download className="w-3.5 h-3.5" />
             <span>Export CSV</span>
           </button>
-
-          <button
-            onClick={onOpenAddLead}
-            className="flex-1 sm:flex-initial btn-gold px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-md cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Record Lead</span>
-          </button>
         </div>
       </div>
 
@@ -160,15 +152,8 @@ export default function LeadsView({
             <p className="text-xs max-w-sm mx-auto">
               {searchTerm || statusFilter !== "All"
                 ? "Try clearing your search query or changing the status filter tab."
-                : "No inquiries recorded in system yet."}
+                : "No customer order requests recorded in the system yet."}
             </p>
-            <button
-              onClick={onOpenAddLead}
-              className="btn-gold px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Record New Lead</span>
-            </button>
           </div>
         ) : (
           <div className="overflow-x-auto">
