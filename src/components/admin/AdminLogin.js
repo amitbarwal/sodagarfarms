@@ -15,7 +15,6 @@ import {
   Sparkles,
   KeyRound,
   Clock,
-  Info,
 } from "lucide-react";
 
 export default function AdminLogin({ onLoginSuccess }) {
@@ -293,22 +292,6 @@ export default function AdminLogin({ onLoginSuccess }) {
               )}
             </button>
           </form>
-
-          {/* Credentials Notice Pill */}
-          <div className="pt-2 border-t border-[#063A23]/10">
-            <div className="bg-[#FAF8F5] p-3 rounded-xl border border-[#063A23]/10 text-[11px] text-[#4E6558] space-y-1">
-              <div className="flex items-center gap-1.5 font-bold text-[#063A23]">
-                <Info className="w-3.5 h-3.5 text-[#C69214]" />
-                <span>Configured Credentials</span>
-              </div>
-              <p className="font-mono text-[10px] text-[#063A23]">
-                ID: <span className="font-bold">admin</span> &bull; Pass: <span className="font-bold">Sodagar@Honey2026!</span>
-              </p>
-              <p className="text-[10px] text-[#4E6558]/80">
-                You can change these anytime in <code className="bg-white px-1 py-0.5 rounded border border-[#063A23]/10">.env.local</code>.
-              </p>
-            </div>
-          </div>
         </div>
       </main>
 
