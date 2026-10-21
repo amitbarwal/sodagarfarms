@@ -129,7 +129,7 @@ export default function AboutPage() {
                   </div>
                   <div className="flex items-center gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-[#146338]" />
-                    <span>Every batch verified by Nuclear Magnetic Resonance (NMR)</span>
+                    <span>Every batch verified by Independent Lab Testing</span>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-[#146338]" />
@@ -189,7 +189,7 @@ export default function AboutPage() {
                   </div>
                   <h4 className="font-serif font-bold text-lg text-[#063A23] mb-2">Scientific Proof</h4>
                   <p className="text-xs text-[#4E6558] leading-relaxed">
-                    Trust is earned through evidence. We publish comprehensive NMR and C3/C4 isotopic laboratory reports
+                    Trust is earned through evidence. We publish comprehensive accredited laboratory reports
                     for every harvest batch.
                   </p>
                 </div>

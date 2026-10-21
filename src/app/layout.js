@@ -11,7 +11,7 @@ export const metadata = {
     template: "%s | Sodagar Farms",
   },
   description:
-    "Sodagar Farms - 100% Raw, Unheated, Unfiltered Artisanal Bee Honey and Virgin Raw Honeycomb. Direct from ethical apiaries. NMR Laboratory Certified Pure.",
+    "Sodagar Farms - 100% Raw, Unheated, Unfiltered Artisanal Bee Honey and Virgin Raw Honeycomb. Direct from ethical apiaries. Lab Tested Pure.",
   keywords: [
     "sodagar farms",
     "raw honey",
@@ -20,7 +20,7 @@ export const metadata = {
     "raw honeycomb",
     "unpasteurized honey",
     "wildflower honey",
-    "NMR certified honey",
+    "Lab tested honey",
   ],
   alternates: {
     canonical: "/",
@@ -32,7 +32,7 @@ export const metadata = {
     siteName: "Sodagar Farms",
     title: "Sodagar Farms | Pure, Natural & Organic Artisanal Bee Honey",
     description:
-      "100% Raw, Unheated, Unfiltered Artisanal Bee Honey straight from ethical apiaries to your glass jar. NMR Laboratory Certified Pure.",
+      "100% Raw, Unheated, Unfiltered Artisanal Bee Honey straight from ethical apiaries to your glass jar. Lab Tested Pure.",
     images: [
       {
         url: "/images/hero-honey.jpg",
@@ -45,7 +45,7 @@ export const metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Sodagar Farms | Pure, Natural & Organic Artisanal Bee Honey",
-    description: "100% Raw, Cold-Extracted & NMR Tested Artisanal Bee Honey.",
+    description: "100% Raw, Cold-Extracted & Lab Tested Artisanal Bee Honey.",
     images: ["/images/hero-honey.jpg"],
   },
   robots: {

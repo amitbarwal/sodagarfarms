@@ -12,8 +12,8 @@ let globalFaqs = [
   },
   {
     id: "faq_2",
-    question: "What is NMR Testing and how does it guarantee purity?",
-    answer: "Nuclear Magnetic Resonance (NMR) spectroscopy is the global gold standard for honey authenticity. It profiles the molecular fingerprint of honey to detect synthetic adulterants (like C4 corn syrup, rice syrup, beet syrup) and verifies true botanical floral origin.",
+    question: "What is Laboratory Testing and how does it guarantee purity?",
+    answer: "Every single harvest reserve undergoes independent accredited laboratory testing. These comprehensive analytical tests profile the honey to detect synthetic adulterants (like C4 corn syrup, rice syrup, beet syrup) and verify true botanical floral authenticity.",
     category: "Purity & Quality",
     order: 2,
     isActive: true,

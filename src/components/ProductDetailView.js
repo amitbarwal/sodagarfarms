@@ -169,7 +169,7 @@ export default function ProductDetailView({ product, relatedProducts = [] }) {
                     </span>
                   )}
                   <span className="bg-white/95 backdrop-blur-md text-[#063A23] text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow-xs border border-[#063A23]/15">
-                    100% NMR Lab Certified
+                    100% Lab Tested
                   </span>
                 </div>
 
@@ -258,7 +258,7 @@ export default function ProductDetailView({ product, relatedProducts = [] }) {
                 <div className="glass-panel p-3 rounded-2xl flex items-center gap-2.5 shadow-2xs">
                   <ShieldCheck className="w-5 h-5 text-[#146338] shrink-0" />
                   <div>
-                    <p className="text-[11px] font-bold text-[#063A23]">NMR Certified Pure</p>
+                    <p className="text-[11px] font-bold text-[#063A23]">Lab Tested Pure</p>
                     <p className="text-[10px] text-[#4E6558]">Zero Added Invert Sugars</p>
                   </div>
                 </div>
@@ -632,7 +632,7 @@ export default function ProductDetailView({ product, relatedProducts = [] }) {
                           </span>
                         ) : (
                           <span className="bg-white/95 backdrop-blur-xs text-[#063A23] text-[10px] font-bold px-2 py-0.5 rounded-full shadow-2xs border border-[#063A23]/15">
-                            NMR Certified
+                            Lab Tested
                           </span>
                         )}
                       </div>

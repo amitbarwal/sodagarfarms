@@ -97,7 +97,7 @@ export default function PrivacyPolicyPage() {
                   </div>
                   <div className="bg-[#FAF8F5] p-3.5 rounded-xl border border-[#063A23]/10 text-xs text-[#063A23] font-medium flex items-center gap-2">
                     <CheckCircle className="w-4 h-4 text-[#146338] shrink-0" />
-                    <span>Batch NMR Certificate access</span>
+                    <span>Batch Lab Certificate access</span>
                   </div>
                   <div className="bg-[#FAF8F5] p-3.5 rounded-xl border border-[#063A23]/10 text-xs text-[#063A23] font-medium flex items-center gap-2">
                     <CheckCircle className="w-4 h-4 text-[#146338] shrink-0" />

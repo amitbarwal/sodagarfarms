@@ -48,7 +48,7 @@ export default function ProductsPage() {
               <div className="pt-3 flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-xs font-medium text-[#063A23]">
                 <span className="glass-panel px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-xs text-[11px] sm:text-xs">
                   <ShieldCheck className="w-4 h-4 text-[#146338]" />
-                  Zero Syrups / 100% NMR Tested
+                  Zero Syrups / 100% Lab Tested
                 </span>
                 <span className="glass-panel px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-xs text-[11px] sm:text-xs">
                   <Award className="w-4 h-4 text-[#C69214]" />

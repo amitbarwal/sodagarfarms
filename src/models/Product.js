@@ -70,6 +70,10 @@ const ProductSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    labTested: {
+      type: Boolean,
+      default: true,
+    },
     moistureLevel: {
       type: String,
       default: "< 18%",

@@ -80,7 +80,7 @@ export default function ContactPage() {
     },
     {
       q: "How can I inspect the laboratory certificate of my batch?",
-      a: "Every single glass jar of Sodagar honey features a batch code and QR sticker on the lid. Scanning it brings up the independent accredited NMR and C4 carbon isotope test certificates.",
+      a: "Every single glass jar of Sodagar honey features a batch code and QR sticker on the lid. Scanning it brings up the independent accredited laboratory test certificates.",
     },
   ];
 
@@ -291,7 +291,7 @@ export default function ContactPage() {
                             className="w-full bg-white border border-[#063A23]/15 focus:border-[#C69214] rounded-xl px-4 py-2.5 text-xs text-[#063A23] outline-none shadow-xs cursor-pointer"
                           >
                             <option value="Order Inquiry">Order Status &amp; Tracking</option>
-                            <option value="Product Question">Honey Purity &amp; NMR Question</option>
+                            <option value="Product Question">Honey Purity &amp; Lab Testing Question</option>
                             <option value="Bulk & Corporate Gifting">Bulk &amp; Corporate Gifting</option>
                             <option value="Apiary Visit">Apiary Visit Inquiry</option>
                             <option value="Other">Other Query</option>

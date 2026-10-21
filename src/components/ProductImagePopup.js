@@ -260,7 +260,7 @@ export default function ProductImagePopup({
               ₹{product.variants?.[0]?.price || 599}
             </span>
             <span className="text-[11px] text-[#4E6558] block">
-              {product.netWeight || product.variants?.[0]?.weight || "500g"} • NMR Tested Pure
+              {product.netWeight || product.variants?.[0]?.weight || "500g"} • Lab Tested Pure
             </span>
           </div>
 

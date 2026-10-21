@@ -105,7 +105,7 @@ export default function Hero() {
               </div>
               <div className="flex items-center gap-2 text-xs sm:text-sm text-[#2C4236] font-medium">
                 <CheckCircle2 className="w-4 h-4 text-[#22703D] shrink-0" />
-                <span>NMR 100% Purity Passed</span>
+                <span>Lab Tested Pure</span>
               </div>
               <div className="flex items-center gap-2 text-xs sm:text-sm text-[#2C4236] font-medium">
                 <CheckCircle2 className="w-4 h-4 text-[#22703D] shrink-0" />
@@ -143,8 +143,8 @@ export default function Hero() {
                 <p className="text-[10px] sm:text-xs text-[#5B7265] uppercase tracking-wider mt-0.5 font-semibold">Added Syrups</p>
               </div>
               <div>
-                <p className="text-xl sm:text-3xl font-serif font-bold text-[#C69214]">99.9%</p>
-                <p className="text-[10px] sm:text-xs text-[#5B7265] uppercase tracking-wider mt-0.5 font-semibold">NMR Certified</p>
+                <p className="text-xl sm:text-3xl font-serif font-bold text-[#C69214]">100%</p>
+                <p className="text-[10px] sm:text-xs text-[#5B7265] uppercase tracking-wider mt-0.5 font-semibold">Lab Tested</p>
               </div>
             </div>
           </div>
@@ -174,7 +174,7 @@ export default function Hero() {
                       <ShieldCheck className="w-5 h-5 text-[#22703D]" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-[#063A23]">NMR Laboratory Verified</p>
+                      <p className="text-xs font-bold text-[#063A23]">Lab Tested &amp; Verified</p>
                       <p className="text-[11px] text-[#5B7265]">Zero C4 cane or rice syrups detected</p>
                     </div>
                   </div>

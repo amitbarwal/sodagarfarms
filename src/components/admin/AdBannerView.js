@@ -233,8 +233,8 @@ export default function AdBannerView({ triggerNotice }) {
               type="button"
               onClick={() =>
                 applyPreset({
-                  badge: "NMR Purity Guarantee",
-                  title: "100% Laboratory Tested Pure Raw Bee Honey — Direct From Beekeeper",
+                  badge: "Lab Purity Guarantee",
+                  title: "100% Lab Tested Pure Raw Bee Honey — Direct From Beekeeper",
                   description: "Zero added sugar, zero corn syrup, zero ultra-filtration. Certified below 18% natural hive moisture.",
                   buttonText: "Shop Pure Honey",
                 })

@@ -110,7 +110,7 @@ export default function Footer() {
             <div className="flex items-center gap-3 pt-2">
               <span className="text-xs text-[#F5D77F] bg-[#042A19] border border-[#C69214]/40 px-3.5 py-1.5 rounded-full flex items-center gap-1.5 font-medium shadow-xs">
                 <ShieldCheck className="w-4 h-4 text-[#F5D77F]" />
-                100% NMR Lab Certified Pure
+                100% Lab Tested Pure
               </span>
             </div>
           </div>

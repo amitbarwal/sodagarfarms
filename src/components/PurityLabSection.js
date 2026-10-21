@@ -4,15 +4,15 @@ import React, { useState } from "react";
 import { ShieldCheck, FileText, CheckCircle, Award, Activity } from "lucide-react";
 
 export default function PurityLabSection() {
-  const [activeTab, setActiveTab] = useState("nmr");
+  const [activeTab, setActiveTab] = useState("lab_test");
 
   const labTests = [
     {
-      id: "nmr",
-      name: "NMR Spectroscopy",
-      badge: "Gold Standard",
+      id: "lab_test",
+      name: "Laboratory Purity Testing",
+      badge: "Lab Certified",
       description:
-        "Nuclear Magnetic Resonance analyzes the molecular fingerprint of our honey. It mathematically rules out all forms of concealed sugar syrups (rice syrup, invert sugar, golden syrup) with 99.9% certainty.",
+        "Rigorous comprehensive testing conducted by accredited analytical laboratories. Tests verify 100% authenticity and mathematically rule out all forms of concealed sugar syrups (rice syrup, invert sugar, golden syrup) with 99.9% certainty.",
       metric: "Syrup Adulteration: 0.0%",
       status: "PASSED",
     },
@@ -141,7 +141,7 @@ export default function PurityLabSection() {
               <div className="py-6 space-y-4">
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
                   <div className="bg-white/90 p-4 rounded-xl border border-[#063A23]/10 text-center shadow-xs">
-                    <p className="text-[11px] text-[#4E6558] font-medium">NMR Analysis</p>
+                    <p className="text-[11px] text-[#4E6558] font-medium">Lab Analysis</p>
                     <p className="text-base font-serif font-bold text-[#146338] mt-1">Authentic</p>
                   </div>
                   <div className="bg-white/90 p-4 rounded-xl border border-[#063A23]/10 text-center shadow-xs">

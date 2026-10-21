@@ -45,7 +45,7 @@ export default function FaqSection() {
     {
       id: "faq_6",
       question: "What lab tests are performed on each batch?",
-      answer: "Every single harvest reserve undergoes independent NMR (Nuclear Magnetic Resonance) spectroscopy, LC-IRMS (C4/C3 sugar profile), and SMR/TMR foreign syrup testing to guarantee absolute purity before release.",
+      answer: "Every single harvest reserve undergoes independent accredited laboratory testing, LC-IRMS (C4/C3 sugar profile), and SMR/TMR foreign syrup testing to guarantee absolute purity before release.",
       category: "Purity & Quality",
     },
   ];
@@ -104,7 +104,7 @@ export default function FaqSection() {
           </h2>
 
           <p className="text-xs sm:text-sm text-[#4E6558] max-w-xl mx-auto leading-relaxed">
-            Everything you need to know about our raw nomadic harvesting, NMR purity testing, crystallization science, and glass jar delivery.
+            Everything you need to know about our raw nomadic harvesting, lab purity testing, crystallization science, and glass jar delivery.
           </p>
 
           {/* Category Filter Pills */}

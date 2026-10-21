@@ -95,7 +95,7 @@ export async function generateMetadata({ params }) {
   const metaDescription =
     product.subtitle ||
     product.shortDescription ||
-    `Order 100% pure raw ${product.name} straight from ethical Haryana apiaries. NMR certified, cold-extracted, unpasteurized honey with zero added sugar.`;
+    `Order 100% pure raw ${product.name} straight from ethical Haryana apiaries. Lab tested, cold-extracted, unpasteurized honey with zero added sugar.`;
 
   const primaryImage = product.frontImage || product.image || "/images/honey-jar-mockup.png";
   const fullImageUrl = primaryImage.startsWith("http") ? primaryImage : `${siteUrl}${primaryImage}`;
@@ -110,7 +110,7 @@ export async function generateMetadata({ params }) {
       "Sodagar Farms",
       "unpasteurized honey",
       "cold extracted honey",
-      "NMR tested honey",
+      "Lab tested honey",
       "Haryana honey",
       "Vedic Bilona Cow Ghee",
       "organic farm products",

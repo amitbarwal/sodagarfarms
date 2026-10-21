@@ -100,7 +100,7 @@ export default function HarvestsView() {
       harvestDate: "Current Season Extraction",
       purityScore: Number(newPurity) || 99.8,
       moistureLevel: newMoisture,
-      pollenDensity: "NMR Verified Pollen Matrix",
+      pollenDensity: "Lab Verified Pollen Matrix",
       bottledUnits: Number(newUnits) || 250,
       remainingStock: Number(newUnits) || 250,
       status: "Certified Laboratory Pure",
@@ -116,14 +116,14 @@ export default function HarvestsView() {
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-xl font-serif font-bold text-[#063A23]">
-              Harvest Batches &amp; NMR Purity Records
+              Harvest Batches &amp; Laboratory Purity Records
             </h2>
             <span className="text-xs bg-[#146338]/10 text-[#146338] font-bold px-2.5 py-0.5 rounded-full border border-[#146338]/20">
               {batches.length} Batches Tracked
             </span>
           </div>
           <p className="text-xs text-[#4E6558] mt-0.5">
-            Full traceability from nomadic hive locations to NMR laboratory purity certification
+            Full traceability from nomadic hive locations to laboratory purity certification
           </p>
         </div>
 
@@ -147,7 +147,7 @@ export default function HarvestsView() {
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-[#063A23]/10 shadow-xs">
-          <span className="text-xs text-[#4E6558] block">NMR Purity Verification</span>
+          <span className="text-xs text-[#4E6558] block">Lab Purity Verification</span>
           <span className="text-2xl font-serif font-bold text-[#146338] block mt-1">
             99.9% Average
           </span>
@@ -191,7 +191,7 @@ export default function HarvestsView() {
 
               <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#146338]/10 text-[#146338] text-[10px] font-bold border border-[#146338]/20 shrink-0">
                 <ShieldCheck className="w-3.5 h-3.5" />
-                <span>{batch.purityScore}% NMR Pure</span>
+                <span>{batch.purityScore}% Lab Pure</span>
               </div>
             </div>
 
@@ -237,7 +237,7 @@ export default function HarvestsView() {
               Record New Harvest Batch
             </h3>
             <p className="text-xs text-[#4E6558]">
-              Add NMR lab tested batch details for traceability and customer certificates.
+              Add lab tested batch details for traceability and customer certificates.
             </p>
 
             <form onSubmit={handleAddBatch} className="space-y-3 text-xs">
@@ -274,7 +274,7 @@ export default function HarvestsView() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[#063A23] font-semibold mb-1">NMR Score (%)</label>
+                  <label className="block text-[#063A23] font-semibold mb-1">Lab Score (%)</label>
                   <input
                     type="number"
                     step="0.1"

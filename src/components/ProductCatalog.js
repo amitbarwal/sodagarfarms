@@ -176,7 +176,7 @@ export default function ProductCatalog({
         {/* Product Cards Grid */}
         {loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+            {Array.from({ length: limit || 8 }).map((_, n) => (
               <div key={n} className="bg-white rounded-2xl border border-[#063A23]/10 p-4 space-y-3.5 animate-pulse flex flex-col">
                 <div className="aspect-[4/5] rounded-xl bg-[#F5F2EB]" />
                 <div className="h-4 bg-[#F5F2EB] rounded-lg w-1/3" />
@@ -236,7 +236,7 @@ export default function ProductCatalog({
                         </span>
                       ) : (
                         <span className="bg-white/95 backdrop-blur-xs text-[#063A23] text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-xs border border-[#063A23]/15">
-                          NMR Certified
+                          Lab Tested
                         </span>
                       )}
                     </div>
@@ -604,7 +604,7 @@ export default function ProductCatalog({
                   {activeModalProduct.category === "Honey" ? (
                     <>
                       <div className="flex justify-between">
-                        <span>NMR Purity Score:</span>
+                        <span>Lab Purity Score:</span>
                         <span className="font-bold text-[#063A23]">{activeModalProduct.purityScore || 99.8}% Pure</span>
                       </div>
                       <div className="flex justify-between">

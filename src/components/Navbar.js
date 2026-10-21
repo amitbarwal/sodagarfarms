@@ -29,7 +29,7 @@ export default function Navbar() {
             100% Raw, Natural &amp; Organic Harvest 2026
           </span>
           <span className="hidden sm:inline text-[#C69214]/50">•</span>
-          <span className="hidden sm:inline text-[#FAF8F5]/90">NMR Certified Pure • Zero Sugar Syrups</span>
+          <span className="hidden sm:inline text-[#FAF8F5]/90">Lab Tested Pure • Zero Sugar Syrups</span>
           <span className="hidden sm:inline text-[#C69214]/50">•</span>
           <span className="bg-[#C69214] text-white px-2.5 py-0.5 rounded text-[11px] font-bold tracking-wide">
             FREE SHIPPING ON ORDERS ₹{settings.freeShippingMin || 999}+

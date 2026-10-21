@@ -5,7 +5,7 @@ let globalBanner = {
   isActive: true,
   badge: "Fresh Seasonal Harvest 2026",
   title: "100% Pure, Raw & Unheated Artisanal Honey — Directly From Ethical Apiaries",
-  description: "Harvested in small batches with nomadic bee boxes across Haryana flora. 100% NMR laboratory tested pure with zero added sugar.",
+  description: "Harvested in small batches with nomadic bee boxes across Haryana flora. 100% lab tested pure with zero added sugar.",
   buttonText: "Explore Pure Honey",
   buttonLink: "#products",
   bannerStyle: "gold-festive",
