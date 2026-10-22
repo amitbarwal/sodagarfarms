@@ -325,7 +325,7 @@ export default function SettingsView({ onReseedProducts, triggerNotice }) {
                 <input
                   type="number"
                   min="0"
-                  step="50"
+                  step="any"
                   value={freeShippingMin}
                   onChange={(e) => setFreeShippingMin(e.target.value)}
                   className="w-full bg-white border border-[#063A23]/20 focus:border-[#C69214] rounded-xl pl-7 pr-3 py-1.5 text-xs text-[#063A23] font-bold outline-none"
