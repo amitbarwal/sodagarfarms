@@ -1,458 +1,232 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ShieldCheck,
-  Award,
-  ArrowRight,
-  Droplets,
-  CheckCircle2,
-  Sparkles,
-  ChevronDown,
-} from "lucide-react";
-import gsap from "gsap";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+
+const SLIDES = [
+  {
+    id: 1,
+    image: "/images/apiary-farm.jpg",
+    alt: "Nomadic Beekeeping Wildflower Apiary at Sodagar Farms",
+    title: (
+      <>
+        Living, Raw &amp; Unheated <br />
+        <span className="text-[#FBBF24]">Artisanal Bee Honey</span>
+      </>
+    ),
+    description:
+      "Harvested by nomadic beekeepers across untouched wildflower valleys. Gently cold-extracted below natural hive temperatures (< 40°C) to preserve living diastase enzymes, native pollen, and raw botanical wellness.",
+    primaryCtaText: "Explore Honey Harvest",
+    primaryCtaLink: "#products",
+    secondaryCtaText: "Our Story",
+    secondaryCtaLink: "#process",
+  },
+  {
+    id: 2,
+    image: "/images/comb-honey.jpg",
+    alt: "Pure Raw Artisanal Honeycomb Dripping With Nectar",
+    title: (
+      <>
+        Straight From The Comb <br />
+        <span className="text-[#FBBF24]">Untouched By High Heat</span>
+      </>
+    ),
+    description:
+      "Never ultra-filtered, never adulterated. Taste real single-origin honey bursting with subtle floral aromas, golden crystallization, and natural health-boosting antioxidants directly from ethical hives.",
+    primaryCtaText: "Order Pure Honey",
+    primaryCtaLink: "#products",
+    secondaryCtaText: "Purity Standards",
+    secondaryCtaLink: "#purity",
+  },
+  {
+    id: 3,
+    image: "/images/acacia-honey.jpg",
+    alt: "Artisanal Single-Origin Honey and Vedic Superfoods",
+    title: (
+      <>
+        Single-Flora Nectars &amp; <br />
+        <span className="text-[#FBBF24]">Pure Vedic Cow Ghee</span>
+      </>
+    ),
+    description:
+      "Discover rare Acacia, Holy Basil, Eucalyptus honey, and traditional Bilona Cow Ghee. Pure, nutrient-rich essentials handcrafted with ancient care and delivered safely to your doorstep across India.",
+    primaryCtaText: "Explore All Products",
+    primaryCtaLink: "#products",
+    secondaryCtaText: "Ethical Harvest",
+    secondaryCtaLink: "#story",
+  },
+];
 
 export default function Hero() {
-  const heroRef = useRef(null);
-  const titleRef = useRef(null);
-  const descRef = useRef(null);
-  const ctaRef = useRef(null);
-  const jarContainerRef = useRef(null);
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const touchStartXRef = useRef(0);
+  const touchEndXRef = useRef(0);
 
-  // Smooth interpolated scroll progress
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const targetProgressRef = useRef(0);
-  const currentProgressRef = useRef(0);
-  const animFrameRef = useRef(null);
+  const totalSlides = SLIDES.length;
 
-  // Manual interactive click toggle
-  const [isManualOpened, setIsManualOpened] = useState(false);
+  const nextSlide = useCallback(() => {
+    setCurrentSlide((prev) => (prev + 1) % totalSlides);
+  }, [totalSlides]);
 
-  // 60FPS Continuous Smooth Lerp Loop (video-like cinematic responsiveness on every milli-scroll)
+  const prevSlide = useCallback(() => {
+    setCurrentSlide((prev) => (prev - 1 + totalSlides) % totalSlides);
+  }, [totalSlides]);
+
+  // Autoplay timer with pause on hover
   useEffect(() => {
-    const updateLoop = () => {
-      const target = isManualOpened ? Math.max(targetProgressRef.current, 0.95) : targetProgressRef.current;
-      const diff = target - currentProgressRef.current;
+    if (isPaused) return;
+    const interval = setInterval(() => {
+      nextSlide();
+    }, 5500);
+    return () => clearInterval(interval);
+  }, [isPaused, nextSlide]);
 
-      if (Math.abs(diff) > 0.0005) {
-        currentProgressRef.current += diff * 0.15; // buttery liquid damping
-        setScrollProgress(currentProgressRef.current);
-      }
-
-      animFrameRef.current = requestAnimationFrame(updateLoop);
+  // Keyboard navigation
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "ArrowLeft") prevSlide();
+      if (e.key === "ArrowRight") nextSlide();
     };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [nextSlide, prevSlide]);
 
-    animFrameRef.current = requestAnimationFrame(updateLoop);
-    return () => {
-      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
-    };
-  }, [isManualOpened]);
+  // Touch swipe support for mobile
+  const handleTouchStart = (e) => {
+    touchStartXRef.current = e.touches[0].clientX;
+  };
 
-  // Track window scroll over hero with instant milli-scroll responsiveness
-  const handleScroll = useCallback(() => {
-    if (!heroRef.current) return;
-    const rect = heroRef.current.getBoundingClientRect();
-    const heroHeight = rect.height || 600;
-    const scrolled = -rect.top;
-    
-    // Animate across the hero scroll range
-    const maxScroll = Math.min(heroHeight * 0.7, 400);
-    const progress = Math.min(Math.max(scrolled / maxScroll, 0), 1);
-    targetProgressRef.current = progress;
-  }, []);
+  const handleTouchMove = (e) => {
+    touchEndXRef.current = e.touches[0].clientX;
+  };
 
-  useEffect(() => {
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [handleScroll]);
-
-  // Initial GSAP reveal animations
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.from(titleRef.current, {
-        y: 25,
-        opacity: 0,
-        duration: 0.8,
-        ease: "power3.out",
-      });
-
-      gsap.from(descRef.current, {
-        y: 20,
-        opacity: 0,
-        duration: 0.8,
-        delay: 0.1,
-        ease: "power3.out",
-      });
-
-      gsap.from(ctaRef.current, {
-        y: 15,
-        opacity: 0,
-        duration: 0.7,
-        delay: 0.2,
-        ease: "power2.out",
-      });
-
-      gsap.from(jarContainerRef.current, {
-        scale: 0.92,
-        opacity: 0,
-        x: 35,
-        duration: 0.9,
-        delay: 0.15,
-        ease: "power3.out",
-      });
-    }, heroRef);
-
-    return () => ctx.revert();
-  }, []);
-
-  const progress = scrollProgress;
-
-  // NO TILT: Jar remains strictly upright!
-  // Jar rotates in a 3D turntable arc on scroll (-25deg to +25deg):
-  const jarRotateY = Math.sin(progress * Math.PI) * 24;
-
-  // Honey rotates in a full circle around the jar mouth:
-  const honeyCircleRotation = progress * 720;
-
-  // Gold Lid lifts straight UP vertically with zero diagonal tilt:
-  const capTranslateY = -progress * 85; // lifts 85px straight up
-
-  // Honey stream emerges from the jar mouth to begin the continuous line of honey:
-  const streamOpacity = progress > 0.02 ? Math.min((progress - 0.02) * 4, 1) : 0;
-  const streamLength = Math.min(progress * 160, 140);
+  const handleTouchEnd = () => {
+    const diff = touchStartXRef.current - touchEndXRef.current;
+    if (Math.abs(diff) > 50) {
+      if (diff > 0) nextSlide();
+      else prevSlide();
+    }
+  };
 
   return (
     <section
-      ref={heroRef}
-      className="relative overflow-visible bg-[#FAF8F5] text-[#063A23] pt-8 sm:pt-12 lg:pt-16 pb-16 sm:pb-20 lg:pb-24 border-b border-[#063A23]/10 select-none"
+      className="relative w-full min-h-[460px] sm:min-h-[520px] lg:min-h-[580px] flex items-center justify-center overflow-hidden bg-[#063A23] text-white select-none"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      aria-label="Sodagar Farms Featured Slides"
     >
-      {/* Light Theme Ambient Warm Glows */}
-      <div className="ambient-glow top-0 right-1/4 w-72 sm:w-[500px] h-72 sm:h-[500px] bg-[#E5B842]/15 blur-[60px] sm:blur-[120px]" />
-      <div className="ambient-glow bottom-0 left-10 w-64 sm:w-[450px] h-64 sm:h-[450px] bg-[#0E633C]/10 blur-[60px] sm:blur-[120px]" />
+      {/* ========================================================
+          BACKGROUND IMAGES SLIDER WITH TRANSITIONS
+          ======================================================== */}
+      {SLIDES.map((slide, index) => {
+        const isActive = index === currentSlide;
+        return (
+          <div
+            key={slide.id}
+            className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+              isActive ? "opacity-100 z-10 scale-100" : "opacity-0 z-0 scale-105 pointer-events-none"
+            }`}
+            style={{ transitionProperty: "opacity, transform" }}
+          >
+            {/* Background Image */}
+            <Image
+              src={slide.image}
+              alt={slide.alt}
+              fill
+              priority={index === 0}
+              quality={90}
+              className="object-cover object-center"
+              sizes="100vw"
+            />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          
-          {/* ========================================================
-              LEFT COLUMN: Headline, Story, Purity Pillars & CTAs
-              ======================================================== */}
-          <div className="lg:col-span-7 space-y-5 sm:space-y-6 text-center lg:text-left order-2 lg:order-1">
-            {/* Pill Badge */}
-            <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-white border border-[#C69214]/30 text-[#063A23] text-xs sm:text-sm font-semibold tracking-wide shadow-xs">
-              <span className="w-2 h-2 rounded-full bg-[#C69214] animate-pulse" />
-              <span>Pure • Natural • Organic • Direct From Apiary</span>
-            </div>
-
-            {/* Main Headline with Fluid Typography */}
-            <h1
-              ref={titleRef}
-              className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-serif font-bold text-[#063A23] tracking-tight leading-[1.18] sm:leading-[1.14]"
-            >
-              Living, Raw &amp; Unheated <br className="hidden sm:inline" />
-              <span className="gold-text-gradient font-serif">
-                Artisanal Bee Honey
-              </span>
-            </h1>
-
-            {/* Sub-headline description */}
-            <p
-              ref={descRef}
-              className="text-sm sm:text-base lg:text-lg text-[#2C4236] max-w-2xl mx-auto lg:mx-0 font-light leading-relaxed"
-            >
-              Experience honey in its truest botanical form. Harvested by nomad beekeepers at{" "}
-              <strong className="text-[#063A23] font-semibold">Sodagar Farms</strong>, our honey
-              is gently cold-extracted below natural hive temperatures (
-              <span className="text-[#C69214] font-medium">&lt; 40°C</span>) to protect living
-              diastase, invertase enzymes, and untouched native pollen.
-            </p>
-
-            {/* Key Purity Pillars */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 pt-1 max-w-xl mx-auto lg:mx-0 text-left">
-              <div className="flex items-center gap-2 text-xs sm:text-sm text-[#2C4236] font-medium bg-white/70 sm:bg-transparent p-2.5 sm:p-0 rounded-xl sm:rounded-none border sm:border-0 border-[#063A23]/10 shadow-2xs sm:shadow-none">
-                <CheckCircle2 className="w-4 h-4 text-[#22703D] shrink-0" />
-                <span>Cold-Extracted &lt; 40°C</span>
-              </div>
-              <div className="flex items-center gap-2 text-xs sm:text-sm text-[#2C4236] font-medium bg-white/70 sm:bg-transparent p-2.5 sm:p-0 rounded-xl sm:rounded-none border sm:border-0 border-[#063A23]/10 shadow-2xs sm:shadow-none">
-                <ShieldCheck className="w-4 h-4 text-[#22703D] shrink-0" />
-                <span>Lab Tested Pure</span>
-              </div>
-              <div className="flex items-center gap-2 text-xs sm:text-sm text-[#2C4236] font-medium bg-white/70 sm:bg-transparent p-2.5 sm:p-0 rounded-xl sm:rounded-none border sm:border-0 border-[#063A23]/10 shadow-2xs sm:shadow-none">
-                <Sparkles className="w-4 h-4 text-[#22703D] shrink-0" />
-                <span>Zero Sugar Syrups</span>
-              </div>
-            </div>
-
-            {/* Call To Action Buttons */}
-            <div
-              ref={ctaRef}
-              className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4 pt-2"
-            >
-              <Link
-                href="/products"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-6 sm:px-8 py-3.5 sm:py-4 rounded-xl btn-gold shadow-md sm:shadow-lg shadow-[#C69214]/25 text-xs sm:text-sm font-bold tracking-wide min-h-[48px] cursor-pointer hover:scale-[1.02] active:scale-98 transition-transform"
-              >
-                <span>Explore Honey Harvest</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-
-              <Link
-                href="/about"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3.5 sm:py-4 rounded-xl text-[#063A23] font-semibold bg-white hover:bg-[#F4EFE6] border border-[#063A23]/15 hover:border-[#C69214] shadow-xs transition-all text-xs sm:text-sm min-h-[48px] cursor-pointer"
-              >
-                <Droplets className="w-4 h-4 text-[#C69214]" />
-                <span>Our Hive-to-Jar Story</span>
-              </Link>
-            </div>
-
-            {/* Metrics Bar */}
-            <div className="pt-6 sm:pt-8 border-t border-[#063A23]/10 grid grid-cols-3 gap-2 sm:gap-4 text-center lg:text-left">
-              <div>
-                <p className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#C69214]">
-                  100%
-                </p>
-                <p className="text-[10px] sm:text-xs text-[#5B7265] uppercase tracking-wider mt-0.5 font-semibold">
-                  Raw &amp; Unheated
-                </p>
-              </div>
-              <div>
-                <p className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#063A23]">
-                  0%
-                </p>
-                <p className="text-[10px] sm:text-xs text-[#5B7265] uppercase tracking-wider mt-0.5 font-semibold">
-                  Added Syrups
-                </p>
-              </div>
-              <div>
-                <p className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#C69214]">
-                  100%
-                </p>
-                <p className="text-[10px] sm:text-xs text-[#5B7265] uppercase tracking-wider mt-0.5 font-semibold">
-                  Lab Tested
-                </p>
-              </div>
-            </div>
+            {/* Editorial Gradient Overlays for Clear Readability */}
+            <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-[#063A23]/75 to-black/60" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/35" />
           </div>
+        );
+      })}
 
-          {/* ========================================================
-              RIGHT COLUMN: Glass Jar with Circular Rotation (No Tilt)
-              Lid lifts vertically, honey stream starts line of honey
-              ======================================================== */}
-          <div className="lg:col-span-5 flex flex-col items-center justify-center relative order-1 lg:order-2">
-            <div
-              ref={jarContainerRef}
-              className="relative w-full max-w-[280px] sm:max-w-[320px] md:max-w-[350px] flex flex-col items-center group cursor-pointer"
-              onClick={() => setIsManualOpened(!isManualOpened)}
-              title="Click or scroll mouse wheel to open cap and start the line of honey"
-            >
-              {/* Golden Ambient Glow Behind Jar */}
-              <div
-                className="absolute inset-0 bg-gradient-to-t from-[#C69214]/35 via-[#E5B842]/20 to-transparent rounded-full blur-2xl transition-opacity duration-300 pointer-events-none"
-                style={{
-                  opacity: 0.4 + progress * 0.4,
-                  transform: `scale(${1 + progress * 0.1})`,
-                }}
-              />
+      {/* ========================================================
+          SLIDE CONTENT: HEADING, DESCRIPTION & CTA ONLY
+          ======================================================== */}
+      <div className="relative z-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 text-center flex flex-col items-center">
+        
+        {/* Main Headline (Increased by 10%) */}
+        <h1 className="text-[28px] sm:text-[38px] md:text-[46px] lg:text-[54px] font-serif font-bold tracking-tight text-white leading-[1.16] mb-5 drop-shadow-md">
+          {SLIDES[currentSlide].title}
+        </h1>
 
-              {/* Status Hint Badge */}
-              <div className="mb-3 sm:mb-4 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/95 backdrop-blur-md border border-[#C69214]/40 text-[#8B6407] text-[11px] font-bold shadow-xs transition-all duration-300 hover:scale-105">
-                <span
-                  className="w-2 h-2 rounded-full transition-colors duration-300"
-                  style={{
-                    backgroundColor: progress > 0.2 ? "#146338" : "#C69214",
-                    animation: progress < 0.15 ? "ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite" : "none",
-                  }}
-                />
-                <span>
-                  {progress > 0.25
-                    ? "✨ Line of Honey Flowing to Footer"
-                    : "Scroll wheel to uncap & flow"}
-                </span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 text-[#C69214] transition-transform duration-300 ${
-                    progress > 0.2 ? "rotate-180" : "animate-bounce"
-                  }`}
-                />
-              </div>
+        {/* Subtitle / Description (Increased by 10%) */}
+        <p className="text-[13px] sm:text-[15px] md:text-[17px] text-white/95 max-w-[680px] mx-auto leading-relaxed mb-7 sm:mb-9 drop-shadow-sm font-normal">
+          {SLIDES[currentSlide].description}
+        </p>
 
-              {/* Upright Assembly: NO TILT / NO LILT. Smooth circular rotation on scroll */}
-              <div
-                className="relative w-[230px] sm:w-[260px] md:w-[280px] h-[340px] sm:h-[390px] flex flex-col items-center [perspective:1000px] will-change-transform"
-              >
-                {/* 1. SEPARATE GOLD LID: Lifts STRAIGHT UP vertically, NO diagonal tilt */}
-                <div
-                  className="relative z-30 will-change-transform -mb-3 transition-transform duration-75 ease-out"
-                  style={{
-                    transform: `translate3d(0, ${capTranslateY}px, 0)`,
-                  }}
-                >
-                  <div className="relative w-[150px] sm:w-[175px] h-[32px] sm:h-[38px] drop-shadow-xl">
-                    <Image
-                      src="/images/honey-jar-lid.png"
-                      alt="Sodagar Farms Pure Gold Honey Jar Lid"
-                      fill
-                      priority
-                      className="object-contain"
-                    />
-                  </div>
+        {/* Action CTAs (Increased by 10%) */}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full sm:w-auto">
+          <Link
+            href={SLIDES[currentSlide].primaryCtaLink}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 sm:px-8 py-3.5 rounded-xl bg-gradient-to-r from-[#C69214] via-[#E5B842] to-[#C69214] text-[#063A23] font-bold text-[13px] sm:text-[15px] uppercase tracking-wider shadow-lg hover:brightness-110 active:scale-[0.99] transition-all"
+          >
+            <span>{SLIDES[currentSlide].primaryCtaText}</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
 
-                  {/* Tamper Seal Ribbon */}
-                  <div
-                    className="w-full flex justify-center -mt-1 transition-opacity duration-200"
-                    style={{ opacity: Math.max(0, 1 - progress * 3) }}
-                  >
-                    <div className="bg-[#991B1B] text-white text-[8px] font-bold uppercase tracking-wider px-2 py-0.5 rounded shadow-xs border border-white/40">
-                      100% Sealed Fresh
-                    </div>
-                  </div>
-                </div>
-
-                {/* 2. ROTATING CIRCULAR HONEY RING / VORTEX: Honey rotates in circle around the jar mouth */}
-                <div
-                  className="absolute top-[18px] left-1/2 -translate-x-1/2 w-[160px] h-[60px] z-28 pointer-events-none transition-opacity duration-150"
-                  style={{
-                    opacity: progress > 0.04 ? Math.min((progress - 0.04) * 3, 1) : 0,
-                  }}
-                >
-                  <div
-                    className="w-full h-full relative"
-                    style={{
-                      transform: `rotate(${honeyCircleRotation}deg)`,
-                      transformOrigin: "center center",
-                      transition: "transform 0.05s linear",
-                    }}
-                  >
-                    <svg
-                      viewBox="0 0 160 60"
-                      className="w-full h-full overflow-visible drop-shadow-[0_2px_10px_rgba(245,158,11,0.7)]"
-                    >
-                      <ellipse
-                        cx="80"
-                        cy="30"
-                        rx="70"
-                        ry="22"
-                        fill="none"
-                        stroke="url(#honeyJarVortex)"
-                        strokeWidth="3.5"
-                        strokeDasharray="18 12 36 10"
-                        strokeLinecap="round"
-                      />
-                      {/* Orbiting Honey Droplets in circle */}
-                      <circle cx="150" cy="30" r="4.5" fill="#F59E0B" />
-                      <circle cx="10" cy="30" r="3.5" fill="#D97706" />
-                      <circle cx="80" cy="8" r="4" fill="#FBBF24" />
-                      <circle cx="80" cy="52" r="3" fill="#B45309" />
-                      <defs>
-                        <linearGradient id="honeyJarVortex" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#FEF08A" />
-                          <stop offset="40%" stopColor="#F59E0B" />
-                          <stop offset="80%" stopColor="#D97706" />
-                          <stop offset="100%" stopColor="#FEF08A" />
-                        </linearGradient>
-                      </defs>
-                    </svg>
-                  </div>
-                </div>
-
-                {/* 3. INITIAL HONEY STREAM ANCHOR: Starts the line of honey towards below sections */}
-                <div
-                  id="honey-jar-mouth"
-                  className="absolute z-26 pointer-events-none will-change-transform"
-                  style={{
-                    top: "32px",
-                    left: "35px",
-                    opacity: streamOpacity,
-                    transition: "opacity 0.1s linear",
-                  }}
-                >
-                  <svg
-                    width="140"
-                    height="200"
-                    viewBox="0 0 140 200"
-                    fill="none"
-                    className="overflow-visible filter drop-shadow-[0_4px_12px_rgba(198,146,20,0.6)]"
-                  >
-                    <defs>
-                      <linearGradient id="jarMouthFlow" x1="0%" y1="0%" x2="0%" y2="100%">
-                        <stop offset="0%" stopColor="#FEF08A" />
-                        <stop offset="30%" stopColor="#F59E0B" />
-                        <stop offset="100%" stopColor="#D97706" />
-                      </linearGradient>
-                    </defs>
-
-                    {/* Viscous honey ribbon flowing downwards from rim */}
-                    <path
-                      d={`M 60,0 C 45,${20 + streamLength * 0.3} 25,${60 + streamLength * 0.6} 10,${100 + streamLength * 0.7}`}
-                      stroke="url(#jarMouthFlow)"
-                      strokeWidth="9"
-                      strokeLinecap="round"
-                      fill="none"
-                    />
-                    <path
-                      d={`M 58,2 C 44,${20 + streamLength * 0.3} 25,${60 + streamLength * 0.6} 11,${100 + streamLength * 0.7}`}
-                      stroke="#FFFFFF"
-                      strokeWidth="2.5"
-                      strokeOpacity="0.8"
-                      strokeLinecap="round"
-                      fill="none"
-                    />
-                  </svg>
-                </div>
-
-                {/* 4. JAR BODY: Upright posture, rotates in 3D circle as user scrolls */}
-                <div
-                  className="relative z-20 w-full flex-1 flex flex-col items-center will-change-transform transition-transform duration-100 ease-out"
-                  style={{
-                    transform: `rotateY(${jarRotateY}deg)`,
-                    transformStyle: "preserve-3d",
-                  }}
-                >
-                  <div className="relative w-[215px] sm:w-[245px] md:w-[265px] h-[310px] sm:h-[355px] drop-shadow-2xl">
-                    <Image
-                      src="/images/honey-jar-open-body.png"
-                      alt="Sodagar Farms Authentic Sample Glass Jar Filled With Honey"
-                      fill
-                      priority
-                      sizes="(max-width: 640px) 240px, (max-width: 1024px) 270px, 300px"
-                      className="object-contain"
-                    />
-
-                    {/* Authentic Sodagar Farms Parchment Label on Glass Jar */}
-                    <div className="absolute top-[28%] left-1/2 -translate-x-1/2 w-[140px] sm:w-[155px] py-2.5 px-2 bg-[#FCFBF7]/95 rounded-lg border border-[#063A23]/25 shadow-md flex flex-col items-center text-center space-y-0.5 pointer-events-none">
-                      <div className="flex items-center gap-1 text-[#8B6407]">
-                        <Sparkles className="w-2.5 h-2.5 text-[#C69214]" />
-                        <span className="text-[8px] font-black uppercase tracking-widest text-[#063A23]">
-                          Sodagar Farms
-                        </span>
-                        <Sparkles className="w-2.5 h-2.5 text-[#C69214]" />
-                      </div>
-                      <p className="font-serif font-extrabold text-[12px] sm:text-[13px] text-[#063A23] leading-tight">
-                        100% RAW HONEY
-                      </p>
-                      <p className="text-[8px] font-bold text-[#8B6407] uppercase tracking-wider">
-                        Cold-Extracted • Raw
-                      </p>
-                      <div className="w-8 h-0.5 bg-[#C69214]/40 my-0.5 rounded-full" />
-                      <div className="w-full flex items-center justify-between text-[8px] font-semibold text-[#4E6558] px-1">
-                        <span>Lab Tested</span>
-                        <span className="font-bold text-[#063A23]">500g</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Floating Authenticity Tag Below Jar */}
-                <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 border border-[#063A23]/15 text-[#063A23] text-xs font-bold shadow-sm">
-                  <Award className="w-3.5 h-3.5 text-[#C69214]" />
-                  <span>Artisanal Honey Jar • 500g</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
+          <Link
+            href={SLIDES[currentSlide].secondaryCtaLink}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/30 text-white text-[13px] sm:text-[15px] font-semibold shadow-sm transition-all"
+          >
+            <span>{SLIDES[currentSlide].secondaryCtaText}</span>
+          </Link>
         </div>
+      </div>
+
+      {/* ========================================================
+          SLIDER NAVIGATION: PREV & NEXT CHEVRON BUTTONS
+          ======================================================== */}
+      <button
+        type="button"
+        onClick={prevSlide}
+        aria-label="Previous Slide"
+        className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-30 p-2 sm:p-2.5 rounded-full bg-black/30 hover:bg-black/60 backdrop-blur-md border border-white/20 text-white hover:text-[#FBBF24] transition-all cursor-pointer shadow-lg active:scale-95"
+      >
+        <ChevronLeft className="w-5 h-5" />
+      </button>
+
+      <button
+        type="button"
+        onClick={nextSlide}
+        aria-label="Next Slide"
+        className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 p-2 sm:p-2.5 rounded-full bg-black/30 hover:bg-black/60 backdrop-blur-md border border-white/20 text-white hover:text-[#FBBF24] transition-all cursor-pointer shadow-lg active:scale-95"
+      >
+        <ChevronRight className="w-5 h-5" />
+      </button>
+
+      {/* ========================================================
+          BOTTOM INDICATORS (3 DOTS / PILLS)
+          ======================================================== */}
+      <div className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 bg-black/40 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/20 shadow-md">
+        {SLIDES.map((slide, index) => {
+          const isActive = index === currentSlide;
+          return (
+            <button
+              key={slide.id}
+              type="button"
+              onClick={() => setCurrentSlide(index)}
+              aria-label={`Go to slide ${index + 1}`}
+              className={`transition-all duration-300 rounded-full cursor-pointer ${
+                isActive
+                  ? "w-7 sm:w-8 h-2 bg-gradient-to-r from-[#C69214] to-[#FBBF24]"
+                  : "w-2 h-2 bg-white/40 hover:bg-white/80"
+              }`}
+            />
+          );
+        })}
       </div>
     </section>
   );
