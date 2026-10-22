@@ -135,20 +135,20 @@ export default function ProductCatalog({
   };
 
   return (
-    <section id="products" className="py-16 sm:py-20 bg-[#FAF8F5] text-[#063A23] relative border-b border-[#063A23]/10 scroll-mt-28">
+    <section id="products" className="py-12 sm:py-16 lg:py-20 bg-[#FAF8F5] text-[#063A23] relative border-b border-[#063A23]/10 scroll-mt-28">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
         {showHeader && (
-          <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
+          <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-12 space-y-3">
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-[#C69214]/30 text-[#063A23] text-xs font-semibold tracking-widest uppercase shadow-xs">
               <Sparkles className="w-3.5 h-3.5 text-[#C69214]" />
               <span>Unpasteurized Artisanal Harvests</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold tracking-tight text-[#063A23]">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-serif font-bold tracking-tight text-[#063A23] leading-tight">
               {title}
             </h2>
-            <p className="text-[#4E6558] text-sm sm:text-base leading-relaxed">
+            <p className="text-[#4E6558] text-xs sm:text-sm md:text-base leading-relaxed max-w-2xl mx-auto">
               {subtitle}
             </p>
           </div>
@@ -156,12 +156,12 @@ export default function ProductCatalog({
 
         {/* Category Filter Tabs */}
         {showFilters && (
-          <div className={`flex items-center justify-start sm:justify-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar py-1 px-4 sm:px-0 -mx-4 sm:mx-0 ${showHeader ? "mb-10 sm:mb-12" : "mb-8 sm:mb-10"}`}>
+          <div className={`flex items-center justify-start sm:justify-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar py-2 px-4 sm:px-0 -mx-4 sm:mx-0 ${showHeader ? "mb-8 sm:mb-12" : "mb-6 sm:mb-10"}`}>
             {categories.map((category) => (
               <button
                 key={category}
                 onClick={() => handleSelectCategory(category)}
-                className={`px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer shrink-0 min-h-[38px] ${
+                className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer shrink-0 min-h-[40px] flex items-center justify-center ${
                   selectedCategory === category
                     ? "btn-gold shadow-sm scale-105"
                     : "bg-white text-[#4E6558] hover:bg-[#F5F2EB] hover:text-[#063A23] border border-[#063A23]/10 shadow-xs"
@@ -175,7 +175,7 @@ export default function ProductCatalog({
 
         {/* Product Cards Grid */}
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {Array.from({ length: limit || 8 }).map((_, n) => (
               <div key={n} className="bg-white rounded-2xl border border-[#063A23]/10 p-4 space-y-3.5 animate-pulse flex flex-col">
                 <div className="aspect-[4/5] rounded-xl bg-[#F5F2EB]" />
@@ -191,7 +191,7 @@ export default function ProductCatalog({
             <p className="text-base font-serif font-bold text-[#063A23]">No products found in this category.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {displayedProducts.map((product) => {
               const prodId = product._id || product.id || product.slug;
               const currentVariant = selectedVariants[prodId] || product.variants[0];
@@ -297,17 +297,17 @@ export default function ProductCatalog({
                   </div>
 
                   {/* Structured Uniform Card Body */}
-                  <div className="p-4 sm:p-4.5 flex-1 flex flex-col justify-between space-y-3">
+                  <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3">
                     <div className="space-y-1.5">
                       {/* Category Tag & Rating Header */}
-                      <div className="flex items-center justify-between text-[11px] font-medium text-[#4E6558] pt-0.5">
-                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#9A7009] bg-[#C69214]/15 px-2 py-0.5 rounded-md truncate max-w-[130px]">
+                      <div className="flex items-center justify-between text-xs font-medium text-[#4E6558] pt-0.5">
+                        <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-[#9A7009] bg-[#C69214]/15 px-2.5 py-0.5 rounded-md truncate max-w-[140px]">
                           {product.category || "Farm Reserve"}
                         </span>
                         <div className="flex items-center gap-1 text-[#C69214] font-semibold shrink-0">
-                          <Star className="w-3 h-3 fill-current" />
-                          <span className="text-[#063A23] font-bold text-[11px]">{product.rating}</span>
-                          <span className="text-[#4E6558]/70 text-[10px]">({product.reviewCount})</span>
+                          <Star className="w-3.5 h-3.5 fill-current" />
+                          <span className="text-[#063A23] font-bold text-xs">{product.rating}</span>
+                          <span className="text-[#4E6558]/70 text-[11px]">({product.reviewCount})</span>
                         </div>
                       </div>
 
@@ -318,14 +318,14 @@ export default function ProductCatalog({
                         title={`View ${product.name} Details & Purity Specs`}
                       >
                         <h3
-                          className="text-[15px] sm:text-base font-serif font-bold text-[#063A23] group-hover/title:text-[#8B6407] transition-colors truncate block title-font hover:underline decoration-[#C69214]/50 decoration-2 underline-offset-4"
+                          className="text-base sm:text-lg font-serif font-bold text-[#063A23] group-hover/title:text-[#8B6407] transition-colors truncate block title-font hover:underline decoration-[#C69214]/50 decoration-2 underline-offset-4"
                         >
                           {product.name}
                         </h3>
                       </Link>
 
                       {/* Subtitle / Short Description - Uniform 2 Lines */}
-                      <p className="text-[11px] text-[#4E6558] line-clamp-2 h-7.5 leading-snug">
+                      <p className="text-xs text-[#4E6558] line-clamp-2 h-8 leading-snug">
                         {product.subtitle || product.description}
                       </p>
                     </div>
@@ -341,7 +341,7 @@ export default function ProductCatalog({
                                 key={variant.weight}
                                 type="button"
                                 onClick={() => handleSelectVariant(prodId, variant)}
-                                className={`py-1 px-2.5 text-[11px] font-semibold rounded-lg border transition-all cursor-pointer ${
+                                className={`py-1.5 px-3 text-xs font-semibold rounded-lg border transition-all cursor-pointer min-h-[32px] ${
                                   isSelected
                                     ? "bg-[#063A23] border-[#063A23] text-white shadow-2xs font-bold"
                                     : "bg-[#FAF8F5] border-[#063A23]/15 text-[#4E6558] hover:border-[#C69214] hover:text-[#063A23]"
@@ -352,34 +352,33 @@ export default function ProductCatalog({
                             );
                           })}
                         </div>
-
                       </div>
                     </div>
 
                     {/* Bottom Pricing & Request Order Row */}
-                    <div className="pt-2.5 border-t border-[#063A23]/10 flex items-center justify-between gap-2 mt-auto">
+                    <div className="pt-3 border-t border-[#063A23]/10 flex items-center justify-between gap-2 mt-auto">
                       <div>
                         <div className="flex items-baseline gap-1.5">
-                          <span className="text-lg sm:text-xl font-bold font-serif text-[#063A23]">
+                          <span className="text-xl sm:text-2xl font-bold font-serif text-[#063A23]">
                             ₹{currentVariant.price}
                           </span>
                           {currentVariant.originalPrice && currentVariant.originalPrice > currentVariant.price && (
-                            <span className="text-[11px] text-[#4E6558]/60 line-through">
+                            <span className="text-xs text-[#4E6558]/60 line-through">
                               ₹{currentVariant.originalPrice}
                             </span>
                           )}
                         </div>
-                        <span className="text-[10px] text-[#4E6558]/75 block truncate max-w-[105px]">
-                          {product.netWeight || currentVariant.weight} • Batch
+                        <span className="text-[11px] text-[#4E6558]/75 block truncate max-w-[120px]">
+                          {product.netWeight || currentVariant.weight} • Batch Tested
                         </span>
                       </div>
 
                       <button
                         type="button"
                         onClick={() => handleOpenOrderRequest(product, currentVariant)}
-                        className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl font-bold text-[10px] sm:text-[11px] uppercase tracking-wider transition-all duration-200 cursor-pointer shadow-xs active:scale-95 btn-gold text-[#063A23] shrink-0 min-h-[36px]"
+                        className="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all duration-200 cursor-pointer shadow-xs active:scale-95 btn-gold text-[#063A23] shrink-0 min-h-[38px]"
                       >
-                        <Send className="w-3 h-3 shrink-0" />
+                        <Send className="w-3.5 h-3.5 shrink-0" />
                         <span>Order</span>
                       </button>
                     </div>
@@ -392,13 +391,13 @@ export default function ProductCatalog({
 
         {/* View All Products Button (e.g. for Home Page 4x2 showcase) */}
         {showViewAllButton && (
-          <div className="mt-12 sm:mt-14 text-center">
+          <div className="mt-10 sm:mt-14 text-center">
             <Link
               href="/products"
-              className="inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-2xl btn-gold text-[#063A23] font-bold text-xs sm:text-sm tracking-wider uppercase shadow-md hover:shadow-xl transition-all duration-300 hover:scale-105 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2.5 px-7 sm:px-8 py-3.5 sm:py-4 rounded-2xl btn-gold text-[#063A23] font-bold text-xs sm:text-sm tracking-wider uppercase shadow-md hover:shadow-xl transition-all duration-300 hover:scale-105 cursor-pointer min-h-[46px]"
             >
               <span>View All Products ({products.length})</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 text-white" />
             </Link>
           </div>
         )}

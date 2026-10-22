@@ -86,9 +86,16 @@ const jsonLdData = {
   ],
 };
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  themeColor: "#063A23",
+};
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className="scroll-smooth">
+    <html lang="en" className="scroll-smooth bg-[#FAF8F5]">
       <head>
         <script
           type="application/ld+json"

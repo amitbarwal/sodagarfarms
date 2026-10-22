@@ -35,20 +35,20 @@ export default function AboutPage() {
 
       <main className="flex-1">
         {/* Header Hero */}
-        <section className="pt-24 sm:pt-32 pb-14 sm:pb-20 bg-[#F5F2EB] border-b border-[#063A23]/10 relative overflow-hidden">
-          <div className="absolute top-1/4 -left-32 w-96 h-96 bg-[#C69214]/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-10 -right-32 w-96 h-96 bg-[#146338]/8 rounded-full blur-3xl pointer-events-none" />
+        <section className="pt-20 sm:pt-28 lg:pt-32 pb-10 sm:pb-16 bg-[#F5F2EB] border-b border-[#063A23]/10 relative overflow-hidden">
+          <div className="ambient-glow top-1/4 -left-24 sm:-left-32 w-72 sm:w-96 h-72 sm:h-96 bg-[#C69214]/10 blur-3xl" />
+          <div className="ambient-glow bottom-10 -right-24 sm:-right-32 w-72 sm:w-96 h-72 sm:h-96 bg-[#146338]/8 blur-3xl" />
 
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div ref={headerRef} className="text-center max-w-3xl mx-auto space-y-4">
+            <div ref={headerRef} className="text-center max-w-3xl mx-auto space-y-3.5 sm:space-y-4">
               <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-white/90 border border-[#C69214]/30 text-[#8B6407] text-xs font-semibold tracking-widest uppercase shadow-xs">
                 <Trees className="w-3.5 h-3.5 text-[#146338]" />
                 <span>Our Heritage &amp; Beekeeping Ethos</span>
               </div>
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-serif font-bold text-[#063A23] tracking-tight">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-serif font-bold text-[#063A23] tracking-tight leading-tight">
                 Rooted in Reverence for the Honeybee
               </h1>
-              <p className="text-[#4E6558] text-xs sm:text-base leading-relaxed px-2">
+              <p className="text-[#4E6558] text-xs sm:text-sm md:text-base leading-relaxed px-2 max-w-2xl mx-auto">
                 A Haryana-based farm initiative dedicated to producing pure, natural honey and carefully sourced farm products through ethical and traditional practices.
               </p>
             </div>

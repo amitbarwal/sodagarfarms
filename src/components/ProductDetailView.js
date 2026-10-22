@@ -299,31 +299,31 @@ export default function ProductDetailView({ product, relatedProducts = [] }) {
                 </div>
 
                 {/* Primary Heading */}
-                <h1 className="text-2xl sm:text-4xl font-serif font-bold text-[#063A23] tracking-tight">
+                <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-[#063A23] tracking-tight">
                   {product.name}
                 </h1>
 
                 {/* Subtitle / Short Description */}
-                <p className="mt-2 text-sm sm:text-base text-[#4E6558] leading-relaxed">
+                <p className="mt-2 text-xs sm:text-sm md:text-base text-[#4E6558] leading-relaxed">
                   {product.subtitle || product.shortDescription || product.description}
                 </p>
               </div>
 
               {/* Pricing & Savings Banner */}
-              <div className="bg-white p-5 rounded-2xl border border-[#063A23]/10 shadow-xs flex items-center justify-between gap-4">
+              <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#063A23]/10 shadow-xs flex items-center justify-between gap-4">
                 <div>
                   <p className="text-xs text-[#4E6558] font-medium">Price for {selectedVariant.weight}:</p>
                   <div className="flex items-baseline gap-2.5 mt-0.5">
-                    <span className="text-3xl font-serif font-bold text-[#063A23]">
+                    <span className="text-2xl sm:text-3xl md:text-4xl font-serif font-bold text-[#063A23]">
                       ₹{selectedVariant.price}
                     </span>
                     {selectedVariant.originalPrice && selectedVariant.originalPrice > selectedVariant.price && (
-                      <span className="text-sm text-[#4E6558]/60 line-through">
+                      <span className="text-xs sm:text-sm text-[#4E6558]/60 line-through">
                         ₹{selectedVariant.originalPrice}
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-[#4E6558] mt-1">
+                  <p className="text-[11px] sm:text-xs text-[#4E6558] mt-1">
                     Inclusive of all taxes • Authentic farm packaging
                   </p>
                 </div>
@@ -332,11 +332,11 @@ export default function ProductDetailView({ product, relatedProducts = [] }) {
               {/* Weight / Jar Size Selector */}
               {product.variants && product.variants.length > 0 && (
                 <div className="space-y-2.5">
-                  <div className="flex items-center justify-between text-xs font-bold text-[#063A23]">
+                  <div className="flex items-center justify-between text-xs sm:text-sm font-bold text-[#063A23]">
                     <span>Select Packaging Size:</span>
                     <span className="text-[#8B6407] font-semibold">Selected: {selectedVariant.weight}</span>
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
                     {product.variants.map((v) => {
                       const isSel = selectedVariant.weight === v.weight;
                       return (
@@ -344,18 +344,18 @@ export default function ProductDetailView({ product, relatedProducts = [] }) {
                           key={v.weight}
                           type="button"
                           onClick={() => setSelectedVariant(v)}
-                          className={`p-3 rounded-xl border text-left transition-all cursor-pointer relative ${
+                          className={`p-3 min-h-[52px] rounded-xl border text-left transition-all cursor-pointer relative ${
                             isSel
                               ? "bg-[#063A23] text-white border-[#063A23] shadow-md ring-2 ring-[#C69214]"
                               : "bg-white text-[#063A23] border-[#063A23]/15 hover:border-[#C69214]"
                           }`}
                         >
-                          <p className="text-xs font-bold">{v.weight}</p>
-                          <p className={`text-sm font-serif font-bold mt-0.5 ${isSel ? "text-[#E5B842]" : "text-[#063A23]"}`}>
+                          <p className="text-xs sm:text-sm font-bold">{v.weight}</p>
+                          <p className={`text-sm sm:text-base font-serif font-bold mt-0.5 ${isSel ? "text-[#E5B842]" : "text-[#063A23]"}`}>
                             ₹{v.price}
                           </p>
                           {v.originalPrice && v.originalPrice > v.price && (
-                            <p className={`text-[10px] ${isSel ? "text-white/70" : "text-[#4E6558]/70"}`}>
+                            <p className={`text-[10px] sm:text-[11px] ${isSel ? "text-white/70" : "text-[#4E6558]/70"}`}>
                               Save ₹{v.originalPrice - v.price}
                             </p>
                           )}
@@ -371,7 +371,7 @@ export default function ProductDetailView({ product, relatedProducts = [] }) {
                 <button
                   type="button"
                   onClick={() => setIsOrderModalOpen(true)}
-                  className="w-full py-4 rounded-2xl btn-gold text-sm font-bold uppercase tracking-wider shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2.5 cursor-pointer active:scale-98"
+                  className="w-full min-h-[48px] py-3.5 sm:py-4 rounded-2xl btn-gold text-xs sm:text-sm font-bold uppercase tracking-wider shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2.5 cursor-pointer active:scale-98"
                 >
                   <Send className="w-4 h-4 text-[#063A23]" />
                   <span>Request Order / Direct Farm Dispatch</span>
@@ -381,7 +381,7 @@ export default function ProductDetailView({ product, relatedProducts = [] }) {
                   href={getWhatsAppLink()}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full py-3.5 rounded-2xl bg-[#25D366] hover:bg-[#20ba5a] text-white text-xs sm:text-sm font-bold uppercase tracking-wider shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+                  className="w-full min-h-[48px] py-3.5 sm:py-4 rounded-2xl bg-[#25D366] hover:bg-[#20ba5a] text-white text-xs sm:text-sm font-bold uppercase tracking-wider shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
                 >
                   <Phone className="w-4 h-4" />
                   <span>Order Directly via WhatsApp Chat</span>
@@ -389,26 +389,26 @@ export default function ProductDetailView({ product, relatedProducts = [] }) {
               </div>
 
               {/* Farm Origin & Harvesting Metadata Card */}
-              <div className="bg-[#F5F2EB] p-4.5 rounded-2xl border border-[#063A23]/10 space-y-2.5 text-xs">
+              <div className="bg-[#F5F2EB] p-4 sm:p-5 rounded-2xl border border-[#063A23]/10 space-y-2.5 text-xs sm:text-sm">
                 <div className="flex items-center gap-2 text-[#063A23] font-bold">
                   <Leaf className="w-4 h-4 text-[#146338]" />
                   <span className="uppercase tracking-wider">Harvest Origin &amp; Purity Profile</span>
                 </div>
-                <div className="grid grid-cols-2 gap-2 text-[#2C4236] pt-1">
+                <div className="grid grid-cols-2 gap-2.5 text-[#2C4236] pt-1">
                   <div>
-                    <span className="text-[#4E6558] block text-[11px]">Apiary Location</span>
+                    <span className="text-[#4E6558] block text-[11px] sm:text-xs">Apiary Location</span>
                     <span className="font-semibold">{product.harvestRegion || "Fatehabad, Haryana"}</span>
                   </div>
                   <div>
-                    <span className="text-[#4E6558] block text-[11px]">Floral Source</span>
+                    <span className="text-[#4E6558] block text-[11px] sm:text-xs">Floral Source</span>
                     <span className="font-semibold">{product.floralSource || "Monofloral Harvest"}</span>
                   </div>
                   <div>
-                    <span className="text-[#4E6558] block text-[11px]">FSSAI License</span>
+                    <span className="text-[#4E6558] block text-[11px] sm:text-xs">FSSAI License</span>
                     <span className="font-semibold">{product.fssaiNumber || "20826004001854"}</span>
                   </div>
                   <div>
-                    <span className="text-[#4E6558] block text-[11px]">Processing</span>
+                    <span className="text-[#4E6558] block text-[11px] sm:text-xs">Processing</span>
                     <span className="font-semibold">Unheated, Raw, Unpasteurized</span>
                   </div>
                 </div>
@@ -419,8 +419,8 @@ export default function ProductDetailView({ product, relatedProducts = [] }) {
       </section>
 
       {/* Comprehensive Details & Specifications Tabs */}
-      <section className="py-12 bg-white border-t border-[#063A23]/10">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <section className="py-8 sm:py-14 bg-white border-t border-[#063A23]/10">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
           {/* Tabs Navigation */}
           <div className="flex items-center justify-start sm:justify-center gap-2 overflow-x-auto no-scrollbar border-b border-[#063A23]/10 pb-3">
             {[
@@ -433,7 +433,7 @@ export default function ProductDetailView({ product, relatedProducts = [] }) {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer shrink-0 ${
+                className={`min-h-[44px] px-3.5 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer shrink-0 ${
                   activeTab === tab.id
                     ? "btn-gold shadow-xs"
                     : "text-[#4E6558] hover:text-[#063A23] hover:bg-[#FAF8F5]"
@@ -442,6 +442,7 @@ export default function ProductDetailView({ product, relatedProducts = [] }) {
                 {tab.label}
               </button>
             ))}
+          </div>
           </div>
 
           {/* Tab Content Display */}

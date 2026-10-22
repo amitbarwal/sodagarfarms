@@ -85,37 +85,37 @@ export default function FaqSection() {
   };
 
   return (
-    <section id="faq" className="py-20 sm:py-24 bg-[#FAF8F5] relative overflow-hidden border-t border-[#063A23]/10">
-      {/* Decorative Blur Backgrounds */}
-      <div className="absolute top-1/4 -right-32 w-80 h-80 bg-[#C69214]/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 -left-32 w-80 h-80 bg-[#146338]/10 rounded-full blur-3xl pointer-events-none" />
+    <section id="faq" className="py-16 sm:py-20 lg:py-24 bg-[#FAF8F5] relative overflow-hidden border-t border-[#063A23]/10">
+      {/* Decorative Blur Backgrounds with mobile performance class */}
+      <div className="ambient-glow top-1/4 -right-24 sm:-right-32 w-64 sm:w-80 h-64 sm:h-80 bg-[#C69214]/10 blur-3xl" />
+      <div className="ambient-glow bottom-1/4 -left-24 sm:-left-32 w-64 sm:w-80 h-64 sm:h-80 bg-[#146338]/10 blur-3xl" />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Header */}
-        <div className="text-center space-y-3 mb-12">
+        <div className="text-center space-y-3 mb-8 sm:mb-12">
           <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-[#C69214]/30 text-[#8B6407] text-xs font-semibold tracking-widest uppercase shadow-2xs">
             <Sparkles className="w-3.5 h-3.5 text-[#C69214]" />
             <span>Honest Answers &amp; Education</span>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-[#063A23] tracking-tight">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-[#063A23] tracking-tight leading-tight">
             Frequently Asked Questions
           </h2>
 
-          <p className="text-xs sm:text-sm text-[#4E6558] max-w-xl mx-auto leading-relaxed">
+          <p className="text-xs sm:text-sm md:text-base text-[#4E6558] max-w-xl mx-auto leading-relaxed">
             Everything you need to know about our raw nomadic harvesting, lab purity testing, crystallization science, and glass jar delivery.
           </p>
 
           {/* Category Filter Pills */}
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-4">
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-3 sm:pt-4">
             {categories.map((cat) => (
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs font-semibold transition-all cursor-pointer min-h-[36px] ${
                   activeCategory === cat
-                    ? "bg-[#063A23] text-white shadow-sm"
+                    ? "bg-[#063A23] text-white shadow-sm font-bold"
                     : "bg-white text-[#4E6558] border border-[#063A23]/10 hover:border-[#C69214] hover:text-[#063A23]"
                 }`}
               >
@@ -126,7 +126,7 @@ export default function FaqSection() {
         </div>
 
         {/* FAQ Accordion List */}
-        <div className="space-y-3.5">
+        <div className="space-y-3 sm:space-y-3.5">
           {filteredFaqs.map((faq) => {
             const id = faq._id || faq.id;
             const isOpen = openFaqId === id;
@@ -143,7 +143,7 @@ export default function FaqSection() {
                 <button
                   type="button"
                   onClick={() => toggleFaq(id)}
-                  className="w-full text-left p-5 sm:p-6 flex items-center justify-between gap-4 cursor-pointer"
+                  className="w-full text-left p-4 sm:p-6 flex items-center justify-between gap-3 sm:gap-4 cursor-pointer min-h-[60px]"
                   aria-expanded={isOpen}
                 >
                   <div className="flex items-center gap-3">
@@ -156,7 +156,7 @@ export default function FaqSection() {
                   </div>
 
                   <div
-                    className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 ${
+                    className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 ${
                       isOpen ? "rotate-180 bg-[#063A23] text-white" : "bg-[#FAF8F5] text-[#4E6558]"
                     }`}
                   >
@@ -165,7 +165,7 @@ export default function FaqSection() {
                 </button>
 
                 {isOpen && (
-                  <div className="px-5 sm:px-6 pb-6 pt-1 text-xs sm:text-sm text-[#4E6558] leading-relaxed border-t border-[#063A23]/5 space-y-3 animate-in fade-in duration-200">
+                  <div className="px-4 sm:px-6 pb-5 sm:pb-6 pt-1 text-xs sm:text-sm text-[#4E6558] leading-relaxed border-t border-[#063A23]/5 space-y-3 animate-in fade-in duration-200">
                     <p>{faq.answer}</p>
                     {faq.category && (
                       <div className="pt-1">
@@ -182,19 +182,19 @@ export default function FaqSection() {
         </div>
 
         {/* Ask Question Card */}
-        <div className="mt-12 bg-white rounded-3xl p-6 sm:p-8 border border-[#063A23]/10 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+        <div className="mt-10 sm:mt-12 bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 border border-[#063A23]/10 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
           <div className="space-y-1">
-            <h4 className="font-serif font-bold text-base text-[#063A23]">
+            <h4 className="font-serif font-bold text-base sm:text-lg text-[#063A23]">
               Have a question not listed here?
             </h4>
-            <p className="text-xs text-[#4E6558]">
+            <p className="text-xs sm:text-sm text-[#4E6558]">
               Connect directly with our apiary beekeepers and certified testing specialists.
             </p>
           </div>
 
           <Link
             href="/contact"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl btn-gold text-xs font-bold uppercase tracking-wider shadow-sm transition-all shrink-0 cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl btn-gold text-xs sm:text-sm font-bold uppercase tracking-wider shadow-sm transition-all shrink-0 cursor-pointer min-h-[44px]"
           >
             <MessageSquare className="w-3.5 h-3.5" />
             <span>Ask A Question</span>

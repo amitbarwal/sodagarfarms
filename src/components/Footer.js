@@ -38,41 +38,41 @@ export default function Footer() {
   return (
     <footer className="bg-[#063A23] text-[#E2ECE5] border-t border-[#C69214]/25 relative">
       {/* Newsletter Section */}
-      <div className="border-b border-white/10 py-14">
+      <div className="border-b border-white/10 py-10 sm:py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-[#042A19] rounded-3xl p-8 sm:p-12 border border-[#C69214]/30 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-8">
+          <div className="bg-[#042A19] rounded-2xl sm:rounded-3xl p-6 sm:p-8 lg:p-12 border border-[#C69214]/30 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-6 sm:gap-8">
             <div className="max-w-xl text-center lg:text-left space-y-2">
               <span className="text-[#F5D77F] text-xs uppercase font-bold tracking-widest flex items-center justify-center lg:justify-start gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-[#F5D77F]" />
                 Join The Honey Connoisseurs Circle
               </span>
-              <h3 className="text-2xl sm:text-3xl font-serif font-bold text-white">
+              <h3 className="text-xl sm:text-2xl lg:text-3xl font-serif font-bold text-white leading-tight">
                 Stay Connected With Our Apiaries
               </h3>
-              <p className="text-xs sm:text-sm text-[#CADACE]">
+              <p className="text-xs sm:text-sm text-[#CADACE] leading-relaxed">
                 Subscribe for private invitations to seasonal harvest releases, traditional beekeeping journals, and certified lab purity reports.
               </p>
             </div>
 
             <div className="w-full lg:w-auto">
               {subscribed ? (
-                <div className="flex items-center gap-2 bg-[#063A23] border border-[#2E9353] text-[#FAF8F5] px-6 py-3.5 rounded-xl text-sm font-semibold shadow-md">
-                  <Check className="w-4 h-4 text-[#2E9353]" />
+                <div className="flex items-center gap-2 bg-[#063A23] border border-[#2E9353] text-[#FAF8F5] px-5 sm:px-6 py-3.5 rounded-xl text-xs sm:text-sm font-semibold shadow-md">
+                  <Check className="w-4 h-4 text-[#2E9353] shrink-0" />
                   <span>Welcome to the hive! Thank you for subscribing to our harvest updates.</span>
                 </div>
               ) : (
-                <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-2 w-full max-w-md">
+                <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-2.5 sm:gap-2 w-full max-w-md">
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Enter your email address"
-                    className="bg-white/10 border border-white/20 focus:border-[#C69214] rounded-xl px-4 py-3 text-xs sm:text-sm text-white placeholder:text-white/60 outline-none flex-1 backdrop-blur-sm"
+                    className="bg-white/10 border border-white/20 focus:border-[#C69214] rounded-xl px-4 py-3 text-xs sm:text-sm text-white placeholder:text-white/60 outline-none flex-1 backdrop-blur-sm min-h-[44px]"
                   />
                   <button
                     type="submit"
-                    className="px-6 py-3 rounded-xl btn-gold text-xs uppercase font-bold tracking-wider transition-colors flex items-center justify-center gap-2 shrink-0 shadow-md"
+                    className="px-6 py-3 rounded-xl btn-gold text-xs sm:text-sm uppercase font-bold tracking-wider transition-colors flex items-center justify-center gap-2 shrink-0 shadow-md min-h-[44px]"
                   >
                     <span>Subscribe</span>
                     <Send className="w-3.5 h-3.5" />
