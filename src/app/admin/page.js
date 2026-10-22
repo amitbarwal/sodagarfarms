@@ -27,6 +27,7 @@ import EnquiriesView from "@/components/admin/EnquiriesView";
 import ProductsView from "@/components/admin/ProductsView";
 import AdBannerView from "@/components/admin/AdBannerView";
 import FaqView from "@/components/admin/FaqView";
+import GalleryView from "@/components/admin/GalleryView";
 import SettingsView from "@/components/admin/SettingsView";
 
 import ProductModal from "@/components/admin/ProductModal";
@@ -522,6 +523,10 @@ export default function AdminPage() {
 
           {activeTab === "adbanner" && (
             <AdBannerView triggerNotice={triggerNotice} />
+          )}
+
+          {activeTab === "gallery" && (
+            <GalleryView triggerNotice={triggerNotice} />
           )}
 
           {activeTab === "faq" && (

@@ -8,6 +8,7 @@ import ProductCatalog from "@/components/ProductCatalog";
 import HarvestProcess from "@/components/HarvestProcess";
 import PurityLabSection from "@/components/PurityLabSection";
 import BrandStory from "@/components/BrandStory";
+import GallerySection from "@/components/GallerySection";
 import FaqSection from "@/components/FaqSection";
 import Footer from "@/components/Footer";
 
@@ -25,6 +26,7 @@ export default function Home() {
         <HarvestProcess />
         <PurityLabSection />
         <BrandStory />
+        <GallerySection />
         <FaqSection />
       </main>
 

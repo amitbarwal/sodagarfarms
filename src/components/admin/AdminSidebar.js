@@ -19,6 +19,7 @@ import {
   Megaphone,
   BookOpen,
   HelpCircle,
+  Images,
 } from "lucide-react";
 
 export default function AdminSidebar({
@@ -79,6 +80,13 @@ export default function AdminSidebar({
           icon: Megaphone,
           badge: "Hero Banner",
           badgeColor: "bg-[#C69214]/15 text-[#8B6407]",
+        },
+        {
+          id: "gallery",
+          label: "Gallery",
+          icon: Images,
+          badge: "Activities",
+          badgeColor: "bg-[#063A23]/10 text-[#063A23]",
         },
         {
           id: "faq",
