@@ -31,6 +31,16 @@ export async function GET() {
       const initialItems = getMemoryGallery().map(({ id, ...rest }) => rest);
       await Gallery.insertMany(initialItems);
       items = await Gallery.find({}).sort({ order: 1, createdAt: -1 }).lean();
+    } else if (items.length < 6) {
+      // Ensure minimum 6 items exist in database
+      const existingUrls = new Set(items.map((i) => i.imageUrl));
+      const missing = getMemoryGallery()
+        .filter((i) => !existingUrls.has(i.imageUrl))
+        .map(({ id, ...rest }) => rest);
+      if (missing.length > 0) {
+        await Gallery.insertMany(missing);
+        items = await Gallery.find({}).sort({ order: 1, createdAt: -1 }).lean();
+      }
     }
 
     return NextResponse.json({

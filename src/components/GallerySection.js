@@ -9,14 +9,11 @@ import {
   X,
   Maximize2,
   Calendar,
-  Layers,
-  Image as ImageIcon,
 } from "lucide-react";
 
 export default function GallerySection() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [selectedCategory, setSelectedCategory] = useState("All");
 
   // Lightbox Modal State
   const [selectedIndex, setSelectedIndex] = useState(null);
@@ -28,7 +25,6 @@ export default function GallerySection() {
         const res = await fetch("/api/gallery");
         const data = await res.json();
         if (res.ok && data.items) {
-          // Filter to only active items and sort by order
           const activeOnly = data.items
             .filter((item) => item.isActive !== false)
             .sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -43,18 +39,6 @@ export default function GallerySection() {
     loadGallery();
   }, []);
 
-  // Filter items by category
-  const filteredItems = items.filter((item) => {
-    if (selectedCategory === "All") return true;
-    return item.category?.toLowerCase() === selectedCategory.toLowerCase();
-  });
-
-  // Extract unique categories for filter pills
-  const availableCategories = [
-    "All",
-    ...new Set(items.map((i) => i.category).filter(Boolean)),
-  ];
-
   // Lightbox navigation (1 by 1)
   const openLightbox = (index) => {
     setSelectedIndex(index);
@@ -66,15 +50,13 @@ export default function GallerySection() {
 
   const nextPhoto = useCallback(() => {
     if (selectedIndex === null) return;
-    setSelectedIndex((prev) => (prev + 1) % filteredItems.length);
-  }, [selectedIndex, filteredItems.length]);
+    setSelectedIndex((prev) => (prev + 1) % items.length);
+  }, [selectedIndex, items.length]);
 
   const prevPhoto = useCallback(() => {
     if (selectedIndex === null) return;
-    setSelectedIndex(
-      (prev) => (prev - 1 + filteredItems.length) % filteredItems.length
-    );
-  }, [selectedIndex, filteredItems.length]);
+    setSelectedIndex((prev) => (prev - 1 + items.length) % items.length);
+  }, [selectedIndex, items.length]);
 
   // Keyboard controls for lightbox (ArrowLeft, ArrowRight, Escape)
   useEffect(() => {
@@ -90,13 +72,11 @@ export default function GallerySection() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [selectedIndex, nextPhoto, prevPhoto]);
 
-  // If no items at all and done loading, hide section gracefully
   if (!loading && items.length === 0) {
     return null;
   }
 
-  const activePhoto =
-    selectedIndex !== null ? filteredItems[selectedIndex] : null;
+  const activePhoto = selectedIndex !== null ? items[selectedIndex] : null;
 
   return (
     <section
@@ -120,48 +100,25 @@ export default function GallerySection() {
           </h2>
 
           <p className="text-sm sm:text-base text-[#4E6558] leading-relaxed">
-            From national apiculture conferences and beekeeping training workshops to sustainable honeycomb harvesting in nomadic valleys — explore our living journey.
+            From national apiculture conferences and beekeeping training workshops to sustainable honeycomb harvesting in nomadic valleys — explore our living journey. Click any photo to view.
           </p>
-
-          {/* Category Filter Pills */}
-          {availableCategories.length > 2 && (
-            <div className="flex flex-wrap items-center justify-center gap-2 mt-6">
-              {availableCategories.map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                    selectedCategory === cat
-                      ? "bg-[#063A23] text-white shadow-xs"
-                      : "bg-white border border-[#063A23]/15 text-[#4E6558] hover:text-[#063A23] hover:border-[#063A23]/35"
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-          )}
         </div>
 
         {/* ========================================================
-            GALLERY PHOTO GRID
+            GALLERY PHOTO GRID (MINIMUM 6 IMAGES)
             ======================================================== */}
         {loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3].map((i) => (
+            {[1, 2, 3, 4, 5, 6].map((i) => (
               <div
                 key={i}
                 className="aspect-[4/3] rounded-2xl bg-[#063A23]/5 animate-pulse"
               />
             ))}
           </div>
-        ) : filteredItems.length === 0 ? (
-          <div className="text-center py-12 text-[#4E6558] text-sm">
-            No photos found in this category.
-          </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-            {filteredItems.map((item, index) => {
+            {items.map((item, index) => {
               const itemId = item._id || item.id || index;
               return (
                 <div
@@ -179,12 +136,15 @@ export default function GallerySection() {
                     className="object-cover group-hover:scale-108 transition-transform duration-500 ease-out"
                   />
 
-                  {/* Top Category Badge */}
-                  <div className="absolute top-3.5 left-3.5 z-10">
-                    <span className="bg-[#063A23]/85 backdrop-blur-md text-[#FEF08A] text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider shadow-xs border border-white/20">
-                      {item.category || "Company Activity"}
-                    </span>
-                  </div>
+                  {/* Date Badge */}
+                  {item.date && (
+                    <div className="absolute top-3.5 left-3.5 z-10">
+                      <span className="bg-[#063A23]/85 backdrop-blur-md text-[#FEF08A] text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider shadow-xs border border-white/20 flex items-center gap-1">
+                        <Calendar className="w-3 h-3 text-[#FBBF24]" />
+                        <span>{item.date}</span>
+                      </span>
+                    </div>
+                  )}
 
                   {/* Hover Maximizer Icon */}
                   <div className="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-full bg-black/50 backdrop-blur-md text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
@@ -192,26 +152,16 @@ export default function GallerySection() {
                   </div>
 
                   {/* Dark Vignette Overlay on Hover */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent opacity-80 group-hover:opacity-95 transition-opacity duration-300" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent opacity-75 group-hover:opacity-90 transition-opacity duration-300" />
 
-                  {/* Bottom Captions */}
+                  {/* Bottom Caption: Title & View Prompt */}
                   <div className="absolute bottom-0 inset-x-0 p-4 sm:p-5 text-white z-10 transform translate-y-1 group-hover:translate-y-0 transition-transform duration-300">
-                    {item.date && (
-                      <div className="flex items-center gap-1.5 text-[11px] text-[#FEF08A] font-semibold mb-1">
-                        <Calendar className="w-3 h-3 text-[#FBBF24]" />
-                        <span>{item.date}</span>
-                      </div>
-                    )}
-
                     <h3 className="font-serif font-bold text-base sm:text-lg text-white leading-snug drop-shadow-sm group-hover:text-[#FBBF24] transition-colors">
                       {item.title}
                     </h3>
-
-                    {item.description && (
-                      <p className="text-xs text-white/80 line-clamp-2 mt-1 leading-relaxed opacity-0 group-hover:opacity-100 transition-opacity duration-300 hidden sm:block">
-                        {item.description}
-                      </p>
-                    )}
+                    <p className="text-[11px] text-[#FEF08A]/90 mt-1 font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                      Click to view photo &rarr;
+                    </p>
                   </div>
                 </div>
               );
@@ -241,12 +191,12 @@ export default function GallerySection() {
           {/* Photo Counter Pill */}
           <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-50 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white text-xs font-semibold">
             <span>
-              {selectedIndex + 1} of {filteredItems.length}
+              {selectedIndex + 1} of {items.length}
             </span>
           </div>
 
           {/* Navigation Prev Button */}
-          {filteredItems.length > 1 && (
+          {items.length > 1 && (
             <button
               onClick={(e) => {
                 e.stopPropagation();
@@ -260,7 +210,7 @@ export default function GallerySection() {
           )}
 
           {/* Navigation Next Button */}
-          {filteredItems.length > 1 && (
+          {items.length > 1 && (
             <button
               onClick={(e) => {
                 e.stopPropagation();
@@ -279,7 +229,7 @@ export default function GallerySection() {
             onClick={(e) => e.stopPropagation()}
           >
             {/* High-Resolution Image Frame */}
-            <div className="relative w-full max-h-[68vh] aspect-[16/10] sm:aspect-[16/9] rounded-2xl overflow-hidden shadow-2xl bg-black/40 border border-white/15">
+            <div className="relative w-full max-h-[70vh] aspect-[16/10] sm:aspect-[16/9] rounded-2xl overflow-hidden shadow-2xl bg-black/40 border border-white/15">
               <Image
                 src={activePhoto.imageUrl}
                 alt={activePhoto.title}
@@ -291,33 +241,21 @@ export default function GallerySection() {
               />
             </div>
 
-            {/* Captions & Metadata Card */}
-            <div className="w-full mt-3 sm:mt-4 p-4 sm:p-5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 text-white shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider bg-[#FBBF24] text-[#063A23] px-2 py-0.5 rounded-md">
-                    {activePhoto.category || "Company Activity"}
+            {/* Captions Bar */}
+            <div className="w-full mt-3 sm:mt-4 p-4 sm:p-5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 text-white shadow-xl flex items-center justify-between gap-4">
+              <div>
+                {activePhoto.date && (
+                  <span className="text-xs text-[#FEF08A] font-semibold block mb-0.5">
+                    {activePhoto.date}
                   </span>
-                  {activePhoto.date && (
-                    <span className="text-xs text-white/70">
-                      • {activePhoto.date}
-                    </span>
-                  )}
-                </div>
-
+                )}
                 <h3 className="font-serif font-bold text-base sm:text-xl text-white">
                   {activePhoto.title}
                 </h3>
-
-                {activePhoto.description && (
-                  <p className="text-xs sm:text-sm text-white/85 leading-relaxed max-w-2xl">
-                    {activePhoto.description}
-                  </p>
-                )}
               </div>
 
-              {/* Quick 1-by-1 Switch Hint */}
-              <div className="shrink-0 text-right hidden sm:block text-[11px] text-white/60">
+              {/* 1-by-1 Switch Hint */}
+              <div className="shrink-0 text-right text-[11px] text-white/60 hidden sm:block">
                 <span>Use ← and → keys to browse</span>
               </div>
             </div>

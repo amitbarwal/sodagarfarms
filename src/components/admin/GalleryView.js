@@ -6,46 +6,29 @@ import {
   Plus,
   Trash2,
   Edit,
-  Eye,
-  CheckCircle2,
   X,
-  Sparkles,
   Upload,
   Calendar,
-  Layers,
   Image as ImageIcon,
   Loader2,
-  Tag,
   RefreshCw,
 } from "lucide-react";
-
-const CATEGORIES = [
-  "All",
-  "Seminars",
-  "Workshops",
-  "Company Activity",
-  "Exhibitions & Awards",
-];
 
 export default function GalleryView({ triggerNotice }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [selectedCategory, setSelectedCategory] = useState("All");
 
   // Modal State
   const [showModal, setShowModal] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [saving, setSaving] = useState(false);
 
-  // Form Fields
+  // Form Fields: ONLY Title, Date, and Upload Image
   const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [category, setCategory] = useState("Seminars");
-  const [imageUrl, setImageUrl] = useState("");
   const [date, setDate] = useState("");
-  const [order, setOrder] = useState(0);
-  const [isActive, setIsActive] = useState(true);
+  const [imageUrl, setImageUrl] = useState("");
   const [uploadPreview, setUploadPreview] = useState("");
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   const fileInputRef = useRef(null);
 
@@ -72,12 +55,8 @@ export default function GalleryView({ triggerNotice }) {
   const openAddModal = () => {
     setEditingItem(null);
     setTitle("");
-    setDescription("");
-    setCategory("Seminars");
-    setImageUrl("");
     setDate(new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" }));
-    setOrder(items.length + 1);
-    setIsActive(true);
+    setImageUrl("");
     setUploadPreview("");
     setShowModal(true);
   };
@@ -85,19 +64,13 @@ export default function GalleryView({ triggerNotice }) {
   const openEditModal = (item) => {
     setEditingItem(item);
     setTitle(item.title || "");
-    setDescription(item.description || "");
-    setCategory(item.category || "Seminars");
-    setImageUrl(item.imageUrl || "");
     setDate(item.date || "");
-    setOrder(item.order || 0);
-    setIsActive(item.isActive !== false);
+    setImageUrl(item.imageUrl || "");
     setUploadPreview(item.imageUrl || "");
     setShowModal(true);
   };
 
   // Handle local file upload via /api/admin/media for persistent database storage
-  const [uploadingImage, setUploadingImage] = useState(false);
-
   const handleFileUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -108,7 +81,6 @@ export default function GalleryView({ triggerNotice }) {
     }
 
     setUploadingImage(true);
-    // Instant local preview
     const localUrl = URL.createObjectURL(file);
     setUploadPreview(localUrl);
 
@@ -126,7 +98,6 @@ export default function GalleryView({ triggerNotice }) {
         setImageUrl(data.url);
         setUploadPreview(data.url);
       } else {
-        // Fallback to FileReader data URL
         const reader = new FileReader();
         reader.onloadend = () => {
           setImageUrl(reader.result);
@@ -151,19 +122,19 @@ export default function GalleryView({ triggerNotice }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!title.trim() || !imageUrl.trim()) {
-      alert("Please provide both a title and an image.");
+      alert("Please provide both an activity title and an image.");
       return;
     }
 
     setSaving(true);
     const payload = {
       title: title.trim(),
-      description: description.trim(),
-      category: category.trim(),
-      imageUrl: imageUrl.trim(),
       date: date.trim(),
-      order: Number(order) || 0,
-      isActive,
+      imageUrl: imageUrl.trim(),
+      category: editingItem?.category || "Company Activity",
+      description: editingItem?.description || "",
+      order: editingItem?.order !== undefined ? editingItem.order : items.length + 1,
+      isActive: true,
     };
 
     try {
@@ -191,8 +162,8 @@ export default function GalleryView({ triggerNotice }) {
         fetchGallery();
         triggerNotice?.(
           editingItem
-            ? "Gallery item updated successfully!"
-            : "New photo published to Gallery!"
+            ? "Gallery photo updated successfully!"
+            : "New photo published to Gallery database!"
         );
       } else {
         alert(data.error || "Failed to save gallery item.");
@@ -226,12 +197,6 @@ export default function GalleryView({ triggerNotice }) {
     }
   };
 
-  // Filter items
-  const filteredItems = items.filter((item) => {
-    if (selectedCategory === "All") return true;
-    return item.category?.toLowerCase() === selectedCategory.toLowerCase();
-  });
-
   return (
     <div className="space-y-6 animate-in fade-in duration-300 max-w-6xl">
       {/* Top Banner / Action Bar */}
@@ -239,14 +204,14 @@ export default function GalleryView({ triggerNotice }) {
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-xl font-serif font-bold text-[#063A23]">
-              Company Activity &amp; Seminar Gallery
+              Company Activities &amp; Seminars Gallery
             </h2>
             <span className="text-xs bg-[#146338]/10 text-[#146338] font-bold px-2.5 py-0.5 rounded-full border border-[#146338]/20">
               {items.length} Photos
             </span>
           </div>
           <p className="text-xs text-[#4E6558] mt-1 max-w-2xl">
-            Upload and manage photos from company seminars, beekeeping training workshops, farmer field visits, and exhibitions. These appear live on the homepage Gallery section.
+            Upload activity and seminar photos with their title and date. Photos are stored in the database and appear in the homepage gallery grid.
           </p>
         </div>
 
@@ -269,51 +234,34 @@ export default function GalleryView({ triggerNotice }) {
         </div>
       </div>
 
-      {/* Category Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-        {CATEGORIES.map((cat) => (
-          <button
-            key={cat}
-            onClick={() => setSelectedCategory(cat)}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-              selectedCategory === cat
-                ? "bg-[#063A23] text-white shadow-xs"
-                : "bg-white border border-[#063A23]/10 text-[#4E6558] hover:text-[#063A23] hover:border-[#063A23]/30"
-            }`}
-          >
-            {cat}
-          </button>
-        ))}
-      </div>
-
       {/* Gallery Grid */}
       {loading ? (
         <div className="p-12 text-center text-[#4E6558] flex flex-col items-center gap-3">
           <Loader2 className="w-8 h-8 animate-spin text-[#C69214]" />
-          <span className="text-sm">Loading company gallery...</span>
+          <span className="text-sm">Loading gallery photos...</span>
         </div>
-      ) : filteredItems.length === 0 ? (
+      ) : items.length === 0 ? (
         <div className="bg-white p-12 text-center rounded-2xl border border-dashed border-[#063A23]/20 space-y-3">
           <div className="w-12 h-12 rounded-full bg-[#C69214]/10 text-[#C69214] flex items-center justify-center mx-auto">
             <ImageIcon className="w-6 h-6" />
           </div>
           <h4 className="font-serif font-bold text-base text-[#063A23]">
-            No Photos in this Category
+            No Photos Uploaded Yet
           </h4>
           <p className="text-xs text-[#4E6558] max-w-sm mx-auto">
-            Click &quot;Upload Photo&quot; to add company activities, seminar memories, and beekeeper training sessions.
+            Click &quot;Upload Photo&quot; to add company activities, seminar photos, and beekeeping training sessions.
           </p>
           <button
             onClick={openAddModal}
             className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl btn-gold text-xs font-bold uppercase tracking-wider"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Add First Photo</span>
+            <span>Upload First Photo</span>
           </button>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredItems.map((item) => {
+          {items.map((item) => {
             const itemId = item._id || item.id;
             return (
               <div
@@ -330,49 +278,23 @@ export default function GalleryView({ triggerNotice }) {
                     className="object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                   
-                  {/* Category Pill */}
-                  <div className="absolute top-3 left-3 z-10">
-                    <span className="bg-[#063A23]/85 backdrop-blur-md text-[#FEF08A] text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider shadow-xs border border-white/20">
-                      {item.category}
-                    </span>
-                  </div>
-
-                  {/* Active / Inactive Badge */}
-                  <div className="absolute top-3 right-3 z-10">
-                    <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full shadow-xs ${
-                        item.isActive !== false
-                          ? "bg-emerald-500/90 text-white"
-                          : "bg-gray-700/90 text-gray-200"
-                      }`}
-                    >
-                      {item.isActive !== false ? "Live" : "Hidden"}
-                    </span>
-                  </div>
+                  {/* Date Badge */}
+                  {item.date && (
+                    <div className="absolute top-3 left-3 z-10">
+                      <span className="bg-[#063A23]/85 backdrop-blur-md text-[#FEF08A] text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider shadow-xs border border-white/20 flex items-center gap-1">
+                        <Calendar className="w-3 h-3 text-[#FBBF24]" />
+                        <span>{item.date}</span>
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 {/* Content */}
                 <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
                   <div>
-                    <div className="flex items-center justify-between text-[11px] text-[#4E6558] mb-1">
-                      <span className="flex items-center gap-1">
-                        <Calendar className="w-3 h-3 text-[#C69214]" />
-                        {item.date || "Recent"}
-                      </span>
-                      <span className="text-[10px] bg-[#FAF8F5] px-1.5 py-0.5 rounded border border-[#063A23]/10 font-semibold">
-                        Order: {item.order || 0}
-                      </span>
-                    </div>
-
                     <h4 className="font-serif font-bold text-sm sm:text-base text-[#063A23] leading-snug">
                       {item.title}
                     </h4>
-
-                    {item.description && (
-                      <p className="text-xs text-[#4E6558] line-clamp-2 mt-1 leading-relaxed">
-                        {item.description}
-                      </p>
-                    )}
                   </div>
 
                   {/* Actions */}
@@ -401,11 +323,12 @@ export default function GalleryView({ triggerNotice }) {
       )}
 
       {/* ========================================================
-          UPLOAD / EDIT MODAL
+          SIMPLIFIED UPLOAD / EDIT MODAL:
+          Only Activities Title, Date, and Upload Option
           ======================================================== */}
       {showModal && (
         <div className="fixed inset-0 z-50 overflow-y-auto p-4 flex items-center justify-center bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-[#FAF8F5] border border-[#C69214]/30 rounded-3xl max-w-lg w-full p-6 text-[#063A23] shadow-2xl relative my-6">
+          <div className="bg-[#FAF8F5] border border-[#C69214]/30 rounded-3xl max-w-md w-full p-6 text-[#063A23] shadow-2xl relative my-6">
             
             {/* Close Button */}
             <button
@@ -415,10 +338,10 @@ export default function GalleryView({ triggerNotice }) {
               <X className="w-5 h-5" />
             </button>
 
-            {/* Title */}
+            {/* Modal Title */}
             <div className="mb-5">
               <span className="text-[10px] font-bold uppercase tracking-widest text-[#8B6407]">
-                {editingItem ? "Edit Gallery Item" : "New Gallery Upload"}
+                {editingItem ? "Edit Photo" : "Upload Gallery Photo"}
               </span>
               <h3 className="text-xl font-serif font-bold text-[#063A23]">
                 {editingItem ? "Update Activity Photo" : "Add Activity or Seminar Photo"}
@@ -427,10 +350,10 @@ export default function GalleryView({ triggerNotice }) {
 
             <form onSubmit={handleSubmit} className="space-y-4 text-xs">
               
-              {/* Image Preview & Upload Controls */}
+              {/* 1. Photo Upload Option */}
               <div>
                 <label className="block font-semibold text-[#063A23] mb-1.5">
-                  Photo / Banner Image
+                  Upload Photo
                 </label>
                 
                 {uploadingImage ? (
@@ -482,7 +405,7 @@ export default function GalleryView({ triggerNotice }) {
                   className="hidden"
                 />
 
-                {/* Or paste direct URL */}
+                {/* Direct image path/URL input */}
                 <div className="mt-2 flex items-center gap-2">
                   <span className="text-[11px] text-[#4E6558] shrink-0 font-medium">or image path/URL:</span>
                   <input
@@ -498,10 +421,10 @@ export default function GalleryView({ triggerNotice }) {
                 </div>
               </div>
 
-              {/* Title */}
+              {/* 2. Activities Title */}
               <div>
                 <label className="block font-semibold text-[#063A23] mb-1">
-                  Activity / Seminar Title
+                  Activities Title
                 </label>
                 <input
                   type="text"
@@ -509,84 +432,22 @@ export default function GalleryView({ triggerNotice }) {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. National Apiculture Conference & Honeycomb Harvest"
-                  className="w-full bg-white border border-[#063A23]/15 focus:border-[#C69214] rounded-xl px-3 py-2 text-xs text-[#063A23] outline-none"
+                  className="w-full bg-white border border-[#063A23]/15 focus:border-[#C69214] rounded-xl px-3.5 py-2.5 text-xs text-[#063A23] outline-none"
                 />
               </div>
 
-              {/* Category & Date Grid */}
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-semibold text-[#063A23] mb-1">
-                    Category
-                  </label>
-                  <select
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    className="w-full bg-white border border-[#063A23]/15 focus:border-[#C69214] rounded-xl px-3 py-2 text-xs text-[#063A23] outline-none cursor-pointer"
-                  >
-                    <option value="Seminars">Seminars</option>
-                    <option value="Workshops">Workshops</option>
-                    <option value="Company Activity">Company Activity</option>
-                    <option value="Exhibitions & Awards">Exhibitions &amp; Awards</option>
-                    <option value="Field Visits">Field Visits</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-[#063A23] mb-1">
-                    Date / Period
-                  </label>
-                  <input
-                    type="text"
-                    value={date}
-                    onChange={(e) => setDate(e.target.value)}
-                    placeholder="e.g. March 2026"
-                    className="w-full bg-white border border-[#063A23]/15 focus:border-[#C69214] rounded-xl px-3 py-2 text-xs text-[#063A23] outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Description */}
+              {/* 3. Date */}
               <div>
                 <label className="block font-semibold text-[#063A23] mb-1">
-                  Description / Details
+                  Date
                 </label>
-                <textarea
-                  rows={3}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Details about this seminar or company activity..."
-                  className="w-full bg-white border border-[#063A23]/15 focus:border-[#C69214] rounded-xl px-3 py-2 text-xs text-[#063A23] outline-none resize-none"
+                <input
+                  type="text"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  placeholder="e.g. October 2026"
+                  className="w-full bg-white border border-[#063A23]/15 focus:border-[#C69214] rounded-xl px-3.5 py-2.5 text-xs text-[#063A23] outline-none"
                 />
-              </div>
-
-              {/* Display Order & Active Toggle */}
-              <div className="grid grid-cols-2 gap-3 items-center pt-1">
-                <div>
-                  <label className="block font-semibold text-[#063A23] mb-1">
-                    Display Order
-                  </label>
-                  <input
-                    type="number"
-                    value={order}
-                    onChange={(e) => setOrder(e.target.value)}
-                    className="w-full bg-white border border-[#063A23]/15 focus:border-[#C69214] rounded-xl px-3 py-1.5 text-xs text-[#063A23] outline-none"
-                  />
-                </div>
-
-                <div className="pt-4">
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={isActive}
-                      onChange={(e) => setIsActive(e.target.checked)}
-                      className="w-4 h-4 accent-[#063A23] cursor-pointer"
-                    />
-                    <span className="font-semibold text-[#063A23]">
-                      Show in Website Gallery
-                    </span>
-                  </label>
-                </div>
               </div>
 
               {/* Submit Buttons */}
