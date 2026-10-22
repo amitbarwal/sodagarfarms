@@ -443,7 +443,6 @@ export default function ProductDetailView({ product, relatedProducts = [] }) {
               </button>
             ))}
           </div>
-          </div>
 
           {/* Tab Content Display */}
           <div className="space-y-4">

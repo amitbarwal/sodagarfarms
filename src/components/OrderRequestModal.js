@@ -2,9 +2,11 @@
 
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import { X, CheckCircle2, Phone, User, MessageSquare, ArrowRight, Loader2 } from "lucide-react";
+import { X, CheckCircle2, Phone, User, MessageSquare, ArrowRight, Loader2, Sparkles, ShieldCheck, Send } from "lucide-react";
+import { useStoreSettings } from "@/context/StoreSettingsContext";
 
 export default function OrderRequestModal({ isOpen, onClose, product, selectedVariant }) {
+  const { settings } = useStoreSettings();
   const [customerName, setCustomerName] = useState("");
   const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
@@ -28,10 +30,16 @@ export default function OrderRequestModal({ isOpen, onClose, product, selectedVa
   const currentPrice = selectedVariant?.price || 0;
   const fullProductName = `${product.name} (${currentWeight})`;
 
+  const whatsappNumber = (settings.whatsappNumber || settings.contactPhone || "919416244670").replace(/\D/g, "");
+  const whatsappMsg = encodeURIComponent(
+    `Hello Sodagar Farms! I would like to order *${fullProductName}* (₹${currentPrice}). My Name: ${customerName || ""}, Phone: ${phone || ""}. Please share delivery availability.`
+  );
+  const directWhatsAppUrl = `https://wa.me/${whatsappNumber}?text=${whatsappMsg}`;
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!customerName.trim() || !phone.trim()) {
-      setErrorMsg("Please enter your name and phone number.");
+      setErrorMsg("Please enter your name and contact phone number.");
       return;
     }
 
@@ -50,70 +58,74 @@ export default function OrderRequestModal({ isOpen, onClose, product, selectedVa
           price: currentPrice,
           notes: notes.trim(),
           type: "order",
-          source: "Website Order Request",
+          source: "Direct Farm Order Enquiry",
         }),
       });
 
       const data = await res.json();
       if (res.ok && data.success) {
         setSuccess(true);
+        // Automatically redirect to WhatsApp chat with prefilled order details
+        setTimeout(() => {
+          window.location.href = directWhatsAppUrl;
+        }, 300);
       } else {
         setErrorMsg(data.error || "Unable to submit. Please try again.");
       }
     } catch (err) {
       console.error("Order request submit error:", err);
-      setErrorMsg("Connection error. Please try again.");
+      // Fallback: still redirect to WhatsApp so order lead is never lost
+      window.location.href = directWhatsAppUrl;
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto p-4 flex items-center justify-center bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-[#FAF8F5] border border-[#C69214]/30 rounded-2xl max-w-md w-full p-5 sm:p-6 text-[#063A23] shadow-2xl relative my-6">
+    <div className="fixed inset-0 z-50 overflow-y-auto p-4 flex items-center justify-center bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+      <div className="bg-[#FAF8F5] border border-[#C69214]/30 rounded-3xl max-w-md w-full p-5 sm:p-7 text-[#063A23] shadow-2xl relative my-6">
         
         {/* Close Button */}
         <button
           onClick={onClose}
           aria-label="Close"
-          className="absolute top-3 right-3 p-2 rounded-full text-[#4E6558] hover:text-[#063A23] hover:bg-[#063A23]/5 transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
+          className="absolute top-3.5 right-3.5 p-2 rounded-full text-[#4E6558] hover:text-[#063A23] hover:bg-[#063A23]/5 transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
         >
           <X className="w-5 h-5" />
         </button>
 
         {success ? (
           <div className="text-center py-4 space-y-4">
-            <div className="w-14 h-14 rounded-full bg-[#146338]/10 text-[#146338] flex items-center justify-center mx-auto">
+            <div className="w-16 h-16 rounded-full bg-[#146338]/10 text-[#146338] border border-[#146338]/20 flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-8 h-8" />
             </div>
 
-            <div>
-              <h3 className="text-xl font-serif font-bold text-[#063A23]">
-                Request Received
+            <div className="space-y-1.5">
+              <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#063A23]">
+                Order Details Saved!
               </h3>
-              <p className="text-xs text-[#4E6558] mt-1.5">
-                We will contact you at <strong className="text-[#063A23]">{phone}</strong> to confirm your delivery.
+              <p className="text-xs sm:text-sm text-[#4E6558] leading-relaxed max-w-sm mx-auto">
+                Connecting you directly to our farm team on WhatsApp with your order details...
               </p>
             </div>
 
-            <div className="pt-2 flex flex-col gap-2">
+            <div className="pt-2 flex flex-col gap-2.5">
               <a
-                href={`https://wa.me/919876500000?text=Hi%20Sodagar%20Farms,%20I%20have%20submitted%20an%20order%20request%20for%20${encodeURIComponent(
-                  fullProductName
-                )}.`}
+                href={directWhatsAppUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all"
+                className="w-full min-h-[46px] py-3 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-all"
               >
                 <MessageSquare className="w-4 h-4" />
-                <span>Chat on WhatsApp</span>
+                <span>Chat Directly on WhatsApp</span>
               </a>
 
               <button
+                type="button"
                 onClick={onClose}
-                className="w-full py-2 rounded-xl bg-white border border-[#063A23]/10 text-xs text-[#4E6558] hover:text-[#063A23] font-medium transition-colors"
+                className="w-full min-h-[42px] py-2.5 rounded-xl bg-white border border-[#063A23]/10 text-xs sm:text-sm text-[#4E6558] hover:text-[#063A23] font-semibold transition-colors cursor-pointer"
               >
-                Done
+                Close
               </button>
             </div>
           </div>
@@ -121,40 +133,41 @@ export default function OrderRequestModal({ isOpen, onClose, product, selectedVa
           <div className="space-y-4">
             {/* Header */}
             <div>
-              <h3 className="text-xl font-serif font-bold text-[#063A23]">
-                Order Request
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#C69214]/15 text-[#8B6407] text-[10px] sm:text-[11px] font-bold uppercase tracking-wider mb-1.5">
+                <Sparkles className="w-3 h-3 text-[#C69214]" />
+                <span>Direct Farm Dispatch</span>
+              </div>
+              <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#063A23]">
+                Order &amp; Product Enquiry
               </h3>
               <p className="text-xs text-[#4E6558] mt-0.5">
-                Enter your details and our apiary team will connect with you.
+                Leave your details below. We will connect with you to confirm your order and discuss dispatch.
               </p>
             </div>
 
             {/* Auto-detected Product Preview */}
-            <div className="bg-white p-3 rounded-xl border border-[#063A23]/10 flex items-center gap-3">
-              <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-[#FAF8F5] border border-[#063A23]/5 shrink-0">
+            <div className="bg-white p-3.5 rounded-2xl border border-[#063A23]/10 flex items-center gap-3 shadow-xs">
+              <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-[#FAF8F5] border border-[#063A23]/5 shrink-0">
                 <Image
                   src={product.frontImage || product.image}
                   alt={product.name}
                   fill
-                  className="object-cover"
+                  className="object-contain p-1"
                 />
               </div>
               <div className="flex-1 min-w-0">
-                <h4 className="text-xs font-bold text-[#063A23] truncate">
+                <h4 className="text-xs sm:text-sm font-bold text-[#063A23] truncate">
                   {product.name}
                 </h4>
-                <div className="flex items-center gap-2 text-[11px] text-[#4E6558] mt-0.5">
-                  <span className="bg-[#FAF8F5] px-1.5 py-0.5 rounded border border-[#063A23]/10 font-medium">
+                <div className="flex items-center gap-2 text-xs text-[#4E6558] mt-0.5">
+                  <span className="bg-[#FAF8F5] px-2 py-0.5 rounded-md border border-[#063A23]/10 font-bold text-[#063A23]">
                     {currentWeight}
                   </span>
-                  <span className="font-semibold text-[#063A23]">
+                  <span className="font-bold text-sm text-[#063A23] font-serif">
                     ₹{currentPrice}
                   </span>
                 </div>
               </div>
-              <span className="text-[10px] text-[#146338] bg-[#146338]/10 px-2 py-0.5 rounded-full font-medium shrink-0">
-                Auto-Selected
-              </span>
             </div>
 
             {/* Error Message */}
@@ -165,21 +178,21 @@ export default function OrderRequestModal({ isOpen, onClose, product, selectedVa
             )}
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="space-y-3">
+            <form onSubmit={handleSubmit} className="space-y-3.5">
               {/* Name */}
               <div>
                 <label className="block text-xs font-semibold text-[#063A23] mb-1">
-                  Name
+                  Your Full Name
                 </label>
                 <div className="relative">
-                  <User className="w-4 h-4 text-[#4E6558]/60 absolute left-3 top-2.5" />
+                  <User className="w-4 h-4 text-[#4E6558]/60 absolute left-3 top-3.5" />
                   <input
                     type="text"
                     required
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
-                    placeholder="Your name"
-                    className="w-full bg-white border border-[#063A23]/15 focus:border-[#C69214] rounded-lg pl-9 pr-3 py-2 text-xs text-[#063A23] outline-none transition-colors"
+                    placeholder="Enter your name"
+                    className="w-full min-h-[46px] bg-white border border-[#063A23]/15 focus:border-[#C69214] rounded-xl pl-9 pr-3 py-2.5 text-sm text-[#063A23] outline-none transition-colors"
                   />
                 </div>
               </div>
@@ -187,56 +200,42 @@ export default function OrderRequestModal({ isOpen, onClose, product, selectedVa
               {/* Phone */}
               <div>
                 <label className="block text-xs font-semibold text-[#063A23] mb-1">
-                  Phone Number
+                  Mobile / WhatsApp Number
                 </label>
                 <div className="relative">
-                  <Phone className="w-4 h-4 text-[#4E6558]/60 absolute left-3 top-2.5" />
+                  <Phone className="w-4 h-4 text-[#4E6558]/60 absolute left-3 top-3.5" />
                   <input
                     type="tel"
                     required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="Mobile or WhatsApp number"
-                    className="w-full bg-white border border-[#063A23]/15 focus:border-[#C69214] rounded-lg pl-9 pr-3 py-2 text-xs text-[#063A23] outline-none transition-colors"
+                    placeholder="e.g. 9876543210"
+                    className="w-full min-h-[46px] bg-white border border-[#063A23]/15 focus:border-[#C69214] rounded-xl pl-9 pr-3 py-2.5 text-sm text-[#063A23] outline-none transition-colors"
                   />
                 </div>
-              </div>
-
-              {/* Optional Notes */}
-              <div>
-                <label className="block text-xs font-semibold text-[#063A23] mb-1">
-                  Notes <span className="font-normal text-[#4E6558]">(Optional)</span>
-                </label>
-                <input
-                  type="text"
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Delivery city or address"
-                  className="w-full bg-white border border-[#063A23]/15 focus:border-[#C69214] rounded-lg px-3 py-2 text-xs text-[#063A23] outline-none transition-colors"
-                />
               </div>
 
               {/* Submit Button */}
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full mt-2 py-2.5 rounded-xl btn-gold text-xs font-bold uppercase tracking-wider shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99] disabled:opacity-50"
+                className="w-full mt-2 min-h-[48px] py-3 rounded-xl btn-gold text-xs sm:text-sm font-bold uppercase tracking-wider shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99] disabled:opacity-50"
               >
                 {loading ? (
                   <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Submitting...</span>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Sending Request...</span>
                   </>
                 ) : (
                   <>
-                    <span>Submit Request</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <Send className="w-4 h-4" />
+                    <span>Send Order Request</span>
                   </>
                 )}
               </button>
 
-              <p className="text-center text-[11px] text-[#4E6558]/80 pt-1">
-                Zero advance payment · Pay upon delivery
+              <p className="text-center text-[11px] text-[#4E6558]/80 pt-2">
+                Direct Farm Dispatch • Cash on Delivery / UPI Available
               </p>
             </form>
           </div>
