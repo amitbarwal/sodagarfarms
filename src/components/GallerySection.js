@@ -72,6 +72,17 @@ export default function GallerySection() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [selectedIndex, nextPhoto, prevPhoto]);
 
+  // Lock body scroll when lightbox modal is open
+  useEffect(() => {
+    if (selectedIndex !== null) {
+      const originalOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = originalOverflow;
+      };
+    }
+  }, [selectedIndex]);
+
   if (!loading && items.length === 0) {
     return null;
   }
@@ -172,24 +183,24 @@ export default function GallerySection() {
       </div>
 
       {/* ========================================================
-          CLICK-TO-VIEW 1 BY 1: FULLSCREEN LIGHTBOX MODAL
+          CLICK-TO-VIEW 1 BY 1: LIGHTBOX MODAL (PROPERLY BELOW HEADER)
           ======================================================== */}
       {activePhoto && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/92 backdrop-blur-md p-3 sm:p-6 animate-in fade-in duration-200 select-none"
+          className="fixed inset-x-0 bottom-0 top-[96px] sm:top-[116px] lg:top-[124px] z-50 flex flex-col items-center justify-between bg-black/95 backdrop-blur-md border-t border-white/10 p-3 sm:p-6 animate-in fade-in duration-200 select-none overflow-hidden"
           onClick={closeLightbox}
         >
           {/* Close Button */}
           <button
             onClick={closeLightbox}
             aria-label="Close Lightbox"
-            className="absolute top-4 right-4 sm:top-6 sm:right-6 z-50 p-2.5 rounded-full bg-white/10 hover:bg-white/25 text-white backdrop-blur-md border border-white/20 transition-all cursor-pointer shadow-lg active:scale-95"
+            className="absolute top-3 right-3 sm:top-5 sm:right-6 z-50 p-2.5 rounded-full bg-white/15 hover:bg-white/30 text-white backdrop-blur-md border border-white/20 transition-all cursor-pointer shadow-lg active:scale-95"
           >
-            <X className="w-6 h-6" />
+            <X className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
 
           {/* Photo Counter Pill */}
-          <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-50 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white text-xs font-semibold">
+          <div className="absolute top-3 left-3 sm:top-5 sm:left-6 z-50 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white text-xs font-semibold shadow-lg">
             <span>
               {selectedIndex + 1} of {items.length}
             </span>
@@ -203,7 +214,7 @@ export default function GallerySection() {
                 prevPhoto();
               }}
               aria-label="Previous Photo"
-              className="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 z-50 p-3 sm:p-3.5 rounded-full bg-white/10 hover:bg-white/25 text-white backdrop-blur-md border border-white/20 transition-all cursor-pointer shadow-lg active:scale-95"
+              className="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 z-50 p-3 sm:p-3.5 rounded-full bg-white/15 hover:bg-white/30 text-white backdrop-blur-md border border-white/20 transition-all cursor-pointer shadow-lg active:scale-95"
             >
               <ChevronLeft className="w-6 h-6" />
             </button>
@@ -217,7 +228,7 @@ export default function GallerySection() {
                 nextPhoto();
               }}
               aria-label="Next Photo"
-              className="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 z-50 p-3 sm:p-3.5 rounded-full bg-white/10 hover:bg-white/25 text-white backdrop-blur-md border border-white/20 transition-all cursor-pointer shadow-lg active:scale-95"
+              className="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 z-50 p-3 sm:p-3.5 rounded-full bg-white/15 hover:bg-white/30 text-white backdrop-blur-md border border-white/20 transition-all cursor-pointer shadow-lg active:scale-95"
             >
               <ChevronRight className="w-6 h-6" />
             </button>
@@ -225,31 +236,31 @@ export default function GallerySection() {
 
           {/* Main Photo & Caption Container */}
           <div
-            className="relative max-w-4xl w-full max-h-[90vh] flex flex-col items-center justify-center"
+            className="relative max-w-5xl w-full h-full flex flex-col items-center justify-center px-2 sm:px-12 my-auto"
             onClick={(e) => e.stopPropagation()}
           >
             {/* High-Resolution Image Frame */}
-            <div className="relative w-full max-h-[70vh] aspect-[16/10] sm:aspect-[16/9] rounded-2xl overflow-hidden shadow-2xl bg-black/40 border border-white/15">
+            <div className="relative w-full h-[56vh] sm:h-[62vh] max-h-[680px] rounded-2xl overflow-hidden shadow-2xl bg-black/60 border border-white/15 flex items-center justify-center">
               <Image
                 src={activePhoto.imageUrl}
                 alt={activePhoto.title}
                 fill
                 priority
                 quality={95}
-                className="object-contain"
+                className="object-contain p-1"
                 sizes="(max-width: 1024px) 100vw, 1200px"
               />
             </div>
 
             {/* Captions Bar */}
-            <div className="w-full mt-3 sm:mt-4 p-4 sm:p-5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 text-white shadow-xl flex items-center justify-between gap-4">
-              <div>
+            <div className="w-full max-w-4xl mt-3 p-3 sm:p-4 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 text-white shadow-xl flex items-center justify-between gap-4 shrink-0">
+              <div className="min-w-0">
                 {activePhoto.date && (
                   <span className="text-xs text-[#FEF08A] font-semibold block mb-0.5">
                     {activePhoto.date}
                   </span>
                 )}
-                <h3 className="font-serif font-bold text-base sm:text-xl text-white">
+                <h3 className="font-serif font-bold text-sm sm:text-lg text-white truncate">
                   {activePhoto.title}
                 </h3>
               </div>

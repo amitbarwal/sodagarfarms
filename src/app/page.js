@@ -19,7 +19,7 @@ export default function Home() {
       <Navbar />
 
       {/* Hero & Content Sections */}
-      <main className="flex-1 relative z-10">
+      <main className="flex-1 relative">
         <Hero />
         <AdBanner />
         <ProductCatalog limit={4} showViewAllButton={true} />
