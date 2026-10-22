@@ -95,22 +95,56 @@ export default function GalleryView({ triggerNotice }) {
     setShowModal(true);
   };
 
-  // Handle local file upload & convert to Base64
-  const handleFileUpload = (e) => {
+  // Handle local file upload via /api/admin/media for persistent database storage
+  const [uploadingImage, setUploadingImage] = useState(false);
+
+  const handleFileUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (file.size > 5 * 1024 * 1024) {
-      alert("Image file size should be less than 5MB.");
+    if (file.size > 10 * 1024 * 1024) {
+      alert("Image file size should be less than 10MB.");
       return;
     }
 
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setImageUrl(reader.result);
-      setUploadPreview(reader.result);
-    };
-    reader.readAsDataURL(file);
+    setUploadingImage(true);
+    // Instant local preview
+    const localUrl = URL.createObjectURL(file);
+    setUploadPreview(localUrl);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await fetch("/api/admin/media", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await res.json();
+      if (res.ok && data.success && data.url) {
+        setImageUrl(data.url);
+        setUploadPreview(data.url);
+      } else {
+        // Fallback to FileReader data URL
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setImageUrl(reader.result);
+          setUploadPreview(reader.result);
+        };
+        reader.readAsDataURL(file);
+      }
+    } catch (err) {
+      console.warn("Media upload fallback:", err);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImageUrl(reader.result);
+        setUploadPreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    } finally {
+      setUploadingImage(false);
+    }
   };
 
   // Save / Update Handler
@@ -399,7 +433,13 @@ export default function GalleryView({ triggerNotice }) {
                   Photo / Banner Image
                 </label>
                 
-                {uploadPreview ? (
+                {uploadingImage ? (
+                  <div className="border-2 border-dashed border-[#C69214] rounded-2xl p-8 text-center bg-white/70 flex flex-col items-center justify-center gap-2">
+                    <Loader2 className="w-6 h-6 text-[#C69214] animate-spin" />
+                    <p className="font-semibold text-[#063A23]">Uploading &amp; preparing image...</p>
+                    <p className="text-[11px] text-[#4E6558]">Saving file to media repository</p>
+                  </div>
+                ) : uploadPreview ? (
                   <div className="relative aspect-[16/9] w-full rounded-xl overflow-hidden border border-[#063A23]/15 mb-2.5 bg-white">
                     <Image
                       src={uploadPreview}
@@ -429,7 +469,7 @@ export default function GalleryView({ triggerNotice }) {
                       Click to upload photo from your device
                     </p>
                     <p className="text-[11px] text-[#4E6558]">
-                      Supports JPG, PNG, WebP up to 5MB
+                      Supports JPG, PNG, WebP up to 10MB
                     </p>
                   </div>
                 )}

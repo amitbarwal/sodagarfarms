@@ -1,30 +1,14 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { COOKIE_NAME, verifySessionToken } from "@/lib/adminSecurity";
+import connectToDatabase from "@/lib/mongodb";
+import Gallery from "@/models/Gallery";
 import {
   getMemoryGallery,
   addMemoryGalleryItem,
   updateMemoryGalleryItem,
   deleteMemoryGalleryItem,
 } from "@/lib/galleryStore";
-import connectToDatabase from "@/lib/mongodb";
-import mongoose from "mongoose";
-
-const GallerySchema = new mongoose.Schema(
-  {
-    title: { type: String, required: true },
-    description: { type: String, default: "" },
-    category: { type: String, default: "Company Activity" },
-    imageUrl: { type: String, required: true },
-    date: { type: String, default: "" },
-    order: { type: Number, default: 0 },
-    isActive: { type: Boolean, default: true },
-  },
-  { timestamps: true }
-);
-
-const GalleryModel =
-  mongoose.models.Gallery || mongoose.model("Gallery", GallerySchema);
 
 async function checkAdminAuth() {
   try {
@@ -39,26 +23,32 @@ async function checkAdminAuth() {
 
 export async function GET() {
   try {
-    const conn = await connectToDatabase();
-    if (conn) {
-      let items = await GalleryModel.find({}).sort({ order: 1, createdAt: -1 });
-      if (items.length === 0) {
-        // Seed default gallery items into MongoDB
-        const memoryItems = getMemoryGallery().map(({ id, ...rest }) => rest);
-        await GalleryModel.insertMany(memoryItems);
-        items = await GalleryModel.find({}).sort({ order: 1, createdAt: -1 });
-      }
-      return NextResponse.json({ success: true, source: "mongodb", items });
-    }
-  } catch (err) {
-    console.warn("MongoDB warning in /api/gallery GET:", err.message);
-  }
+    await connectToDatabase();
+    let items = await Gallery.find({}).sort({ order: 1, createdAt: -1 }).lean();
 
-  return NextResponse.json({
-    success: true,
-    source: "memory-store",
-    items: getMemoryGallery(),
-  });
+    if (!items || items.length === 0) {
+      // Seed default gallery items into MongoDB database
+      const initialItems = getMemoryGallery().map(({ id, ...rest }) => rest);
+      await Gallery.insertMany(initialItems);
+      items = await Gallery.find({}).sort({ order: 1, createdAt: -1 }).lean();
+    }
+
+    return NextResponse.json({
+      success: true,
+      source: "database",
+      items,
+      count: items.length,
+    });
+  } catch (err) {
+    console.error("Database error in /api/gallery GET:", err);
+    // Fallback to memory store if DB has an unexpected transient error
+    return NextResponse.json({
+      success: true,
+      source: "memory-fallback",
+      items: getMemoryGallery(),
+      error: err.message,
+    });
+  }
 }
 
 export async function POST(req) {
@@ -91,24 +81,21 @@ export async function POST(req) {
       isActive: isActive !== undefined ? Boolean(isActive) : true,
     };
 
-    try {
-      const conn = await connectToDatabase();
-      if (conn) {
-        const doc = await GalleryModel.create(payload);
-        // Also keep memory in sync
-        addMemoryGalleryItem({ ...payload, id: doc._id.toString() });
-        return NextResponse.json({ success: true, item: doc });
-      }
-    } catch (err) {
-      console.warn("MongoDB create gallery fallback to memory:", err.message);
-    }
+    await connectToDatabase();
+    const doc = await Gallery.create(payload);
 
-    const newItem = addMemoryGalleryItem(payload);
-    return NextResponse.json({ success: true, item: newItem });
+    // Keep memory fallback in sync
+    addMemoryGalleryItem({ ...payload, id: doc._id.toString() });
+
+    return NextResponse.json({
+      success: true,
+      source: "database",
+      item: doc,
+    });
   } catch (err) {
-    console.error("Gallery create error:", err);
+    console.error("Database error in /api/gallery POST:", err);
     return NextResponse.json(
-      { success: false, error: err.message || "Failed to create gallery item." },
+      { success: false, error: err.message || "Failed to save gallery item to database." },
       { status: 500 }
     );
   }
@@ -135,25 +122,30 @@ export async function PUT(req) {
       );
     }
 
-    try {
-      const conn = await connectToDatabase();
-      if (conn) {
-        const updated = await GalleryModel.findByIdAndUpdate(targetId, updates, {
-          new: true,
-        });
-        updateMemoryGalleryItem(targetId, updates);
-        return NextResponse.json({ success: true, item: updated });
-      }
-    } catch (err) {
-      console.warn("MongoDB update gallery fallback to memory:", err.message);
+    await connectToDatabase();
+    const updated = await Gallery.findByIdAndUpdate(targetId, updates, {
+      new: true,
+      runValidators: true,
+    });
+
+    if (!updated) {
+      return NextResponse.json(
+        { success: false, error: "Gallery item not found in database." },
+        { status: 404 }
+      );
     }
 
-    const memoryUpdated = updateMemoryGalleryItem(targetId, updates);
-    return NextResponse.json({ success: true, item: memoryUpdated });
+    updateMemoryGalleryItem(targetId, updates);
+
+    return NextResponse.json({
+      success: true,
+      source: "database",
+      item: updated,
+    });
   } catch (err) {
-    console.error("Gallery update error:", err);
+    console.error("Database error in /api/gallery PUT:", err);
     return NextResponse.json(
-      { success: false, error: err.message || "Failed to update gallery item." },
+      { success: false, error: err.message || "Failed to update gallery item in database." },
       { status: 500 }
     );
   }
@@ -184,21 +176,19 @@ export async function DELETE(req) {
       );
     }
 
-    try {
-      const conn = await connectToDatabase();
-      if (conn) {
-        await GalleryModel.findByIdAndDelete(id);
-      }
-    } catch (err) {
-      console.warn("MongoDB delete gallery fallback to memory:", err.message);
-    }
-
+    await connectToDatabase();
+    await Gallery.findByIdAndDelete(id);
     deleteMemoryGalleryItem(id);
-    return NextResponse.json({ success: true, deletedId: id });
+
+    return NextResponse.json({
+      success: true,
+      source: "database",
+      deletedId: id,
+    });
   } catch (err) {
-    console.error("Gallery delete error:", err);
+    console.error("Database error in /api/gallery DELETE:", err);
     return NextResponse.json(
-      { success: false, error: err.message || "Failed to delete gallery item." },
+      { success: false, error: err.message || "Failed to delete gallery item from database." },
       { status: 500 }
     );
   }
