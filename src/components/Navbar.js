@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Sparkles, Menu, X, ArrowUpRight, Send, ShieldCheck } from "lucide-react";
+import { Sparkles, Menu, X, ArrowUpRight, Send, ShieldCheck, ShoppingBag } from "lucide-react";
 import { useStoreSettings } from "@/context/StoreSettingsContext";
 
 export default function Navbar() {
@@ -26,7 +26,7 @@ export default function Navbar() {
       <div className="bg-[#063A23] text-[#FAF8F5] text-[11px] sm:text-xs py-1.5 sm:py-2 px-3 sm:px-4 text-center border-b border-[#C69214]/30 shadow-xs">
         <div className="max-w-7xl mx-auto flex items-center justify-center gap-1.5 sm:gap-4 md:gap-6 flex-wrap font-medium">
           <span className="inline-flex items-center gap-1.5 text-[#E5B842] shrink-0 font-semibold">
-            <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+            <Sparkles className="w-3.5 h-3.5" />
             <span>100% Raw Artisanal Harvest 2026</span>
           </span>
           <span className="hidden md:inline text-[#C69214]/50">•</span>
@@ -80,14 +80,13 @@ export default function Navbar() {
 
           {/* Quick Actions */}
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* Request Honey CTA Button */}
+            {/* Products CTA Button (Desktop only - replaces Order button) */}
             <Link
               href="/products"
-              className="flex items-center gap-1.5 btn-gold px-3 sm:px-4 lg:px-5 py-2 sm:py-2.5 rounded-full font-bold text-xs sm:text-sm shadow-md transition-all transform active:scale-95"
+              className="hidden md:flex items-center gap-2 btn-gold px-4 lg:px-5 py-2 sm:py-2.5 rounded-full font-bold text-xs sm:text-sm shadow-md transition-all transform active:scale-95"
             >
-              <Send className="w-3.5 h-3.5 text-white" />
-              <span className="hidden xs:inline">Request Order</span>
-              <span className="xs:hidden">Order</span>
+              <ShoppingBag className="w-3.5 h-3.5 text-white" />
+              <span>Products</span>
             </Link>
 
             {/* Mobile Hamburger Button */}
@@ -131,7 +130,7 @@ export default function Navbar() {
                 onClick={() => setMobileMenuOpen(false)}
                 className="w-full py-3 rounded-xl btn-gold text-xs sm:text-sm font-bold uppercase tracking-wider text-center flex items-center justify-center gap-2 shadow-sm min-h-[44px]"
               >
-                <Send className="w-4 h-4 text-white" />
+                <ShoppingBag className="w-4 h-4 text-white" />
                 <span>Explore Honey Harvests</span>
               </Link>
 
